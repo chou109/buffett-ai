@@ -57,18 +57,32 @@ App 的定位是研究工具。它用于整理公开资料、展示估值推导�
 
 网站不迁移、不覆盖，也不把 DeepSeek Key 放入 App。App 只持有公开 API 地址和公开的 StoreKit 商品标识符。
 
+
+## 仓库组成
+
+| 目录 | 作用 | 发布关系 |
+| --- | --- | --- |
+| `Website/` | 现有 Buffett AI 网站和后端 | 继续部署到 `macmini.blog`，保持现状 |
+| `BuffettAI/` | 独立 SwiftUI iOS App | 通过 HTTPS API 连接网站后端，单独提交 App Store |
+| `docs/` | 上架清单和工程说明 | 不参与运行时 |
+
+网站和 App 共享研究接口，代码、构建、签名和发布流程彼此分开。修改 App 不会覆盖网站，网站部署也不会覆盖 App 工程。
+
 ## 目录结构
 
 ```text
 BuffettAI/
-├── App/                # App 入口和全局配置
-├── Core/               # API、模型、网络错误、订阅管理
-├── Features/
-│   ├── Home/           # 研究首页和公司搜索
-│   ├── Research/       # 研究状态、报告和估值摘要
-│   └── Settings/       # 服务地址、隐私和订阅入口
-├── Resources/          # Asset Catalog、隐私清单、StoreKit 配置
-└── BuffettAI.xcodeproj
+├── BuffettAI/          # 独立 iOS App 源码和 Xcode 工程
+│   ├── App/            # App 入口和全局配置
+│   ├── Core/           # API、模型、网络错误、订阅管理
+│   ├── Features/       # 首页、研究详情和设置
+│   └── Resources/      # Asset Catalog、隐私清单、StoreKit 配置
+├── Website/            # 现有研究网站，独立于 iOS App
+│   ├── backend/        # FastAPI 后端
+│   ├── frontend/       # React/Next.js 网站源码
+│   ├── deploy/         # 部署说明
+│   └── scripts/        # 网站维护脚本
+└── docs/               # 上架与维护文档
 ```
 
 ## 本地运行
@@ -141,5 +155,6 @@ Xcode 可以自动管理开发证书、发布证书和 Provisioning Profile。�
 ## 许可
 
 当前仓库为项目内部开发仓库。正式开源或商业发布前，请补充明确的许可证、第三方依赖清单、隐私政策和服务条款。
+
 
 

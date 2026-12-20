@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg id="Layer_1" data-name="Layer 1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 300 300">
+  <defs>
+    <radialGradient id="radial-gradient" cx="210.88" cy="-58.58" fx="210.88" fy="-58.58" r="165.32" gradientTransform="translate(-116.22 35.46) scale(1.02 -1.02)" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#00a1df"/>
+      <stop offset=".13" stop-color="#0092d7"/>
+      <stop offset=".37" stop-color="#006cc1"/>
+      <stop offset=".62" stop-color="#003da6"/>
+      <stop offset=".73" stop-color="#043799"/>
+      <stop offset=".93" stop-color="#102777"/>
+      <stop offset="1" stop-color="#152169"/>
+    </radialGradient>
+    <radialGradient id="radial-gradient-2" cx="198.84" cy="-37.78" fx="198.84" fy="-37.78" r="274.11" gradientTransform="translate(-116.22 35.46) scale(1.02 -1.02)" gradientUnits="userSpaceOnUse">
+      <stop offset=".02" stop-color="#fff"/>
+      <stop offset=".03" stop-color="#fbfeff"/>
+      <stop offset=".09" stop-color="#bae7f9"/>
+      <stop offset=".14" stop-color="#87d5f4"/>
+      <stop offset=".19" stop-color="#63c9f1"/>
+      <stop offset=".23" stop-color="#4cc1ef"/>
+      <stop offset=".26" stop-color="#44beee"/>
+      <stop offset=".28" stop-color="#37b8eb"/>
+      <stop offset=".35" stop-color="#19ace5"/>
+      <stop offset=".41" stop-color="#07a4e0"/>
+      <stop offset=".45" stop-color="#00a1df"/>
+      <stop offset=".79" stop-color="#0045ab"/>
+      <stop offset=".82" stop-color="#003da6"/>
+      <stop offset=".96" stop-color="#0059b6"/>
+    </radialGradient>
+    <radialGradient id="radial-gradient-3" cx="6523.84" cy="6596.12" fx="6448.65" fy="6596.12" r="95.34" gradientTransform="translate(6751.96 6987.33) rotate(-88.23) scale(1.02 -1.03)" gradientUnits="userSpaceOnUse">
+      <stop offset=".1" stop-color="#fff"/>
+      <stop offset=".35" stop-color="#fdfdfd"/>
+      <stop offset=".45" stop-color="#f6f6f6"/>
+      <stop offset=".51" stop-color="#eaeaea"/>
+      <stop offset=".57" stop-color="#d9d9d9"/>
+      <stop offset=".62" stop-color="#c3c3c3"/>
+      <stop offset=".66" stop-color="#a7a7a7"/>
+      <stop offset=".7" stop-color="#868686"/>
+      <stop offset=".73" stop-color="#606060"/>
+      <stop offset=".77" stop-color="#353535"/>
+      <stop offset=".8" stop-color="#060606"/>
+      <stop offset=".8" stop-color="#000"/>
+    </radialGradient>
+    <mask id="mask" x="60" y="60.08" width="86.6" height="179.85" maskUnits="userSpaceOnUse">
+      <g id="SVGID">
+        <path d="M83.9,149.97c0-41.22,26.02-76.37,62.55-89.9-48.05,1.88-86.45,41.4-86.45,89.92s38.47,88.15,86.6,89.93c-36.57-13.5-62.7-48.68-62.7-89.95Z" fill="url(#radial-gradient-3)"/>
+      </g>
+    </mask>
+    <radialGradient id="radial-gradient-4" cx="242.19" cy="-95.38" fx="242.19" fy="-95.38" r="111.37" gradientTransform="translate(-116.22 35.46) scale(1.02 -1.02)" gradientUnits="userSpaceOnUse">
+      <stop offset=".32" stop-color="#44beee" stop-opacity="0"/>
+      <stop offset=".48" stop-color="#2b99d9" stop-opacity=".27"/>
+      <stop offset=".67" stop-color="#1476c6" stop-opacity=".58"/>
+      <stop offset=".82" stop-color="#0561ba" stop-opacity=".84"/>
+      <stop offset=".92" stop-color="#0059b6"/>
+    </radialGradient>
+  </defs>
+  <circle cx="150" cy="150" r="90" fill="url(#radial-gradient)"/>
+  <path d="M83.9,149.97c0-41.22,26.02-76.37,62.55-89.9-48.05,1.88-86.45,41.4-86.45,89.92s38.47,88.15,86.6,89.93c-36.57-13.5-62.7-48.68-62.7-89.95Z" fill="url(#radial-gradient-2)"/>
+  <g mask="url(#mask)">
+    <path d="M83.9,149.97c0-41.22,26.02-76.37,62.55-89.9-48.05,1.88-86.45,41.4-86.45,89.92s38.47,88.15,86.6,89.93c-36.57-13.5-62.7-48.68-62.7-89.95Z" fill="url(#radial-gradient-4)"/>
+  </g>
+  <g>
+    <path d="M148.47,141.43c5.97-14.72-5.2-18.72-12.47-18.72h-24.1c2,1.38,1.67,3.2,1.28,4.32l-14.05,44.88c-.55,1.78-2.65,3.65-3.78,3.93h19.5c-1.08-.2-2.6-1.72-2.05-3.8l5.1-16.22s23.47,3.18,30.58-14.38h0ZM129.52,126.83c2.55,0,9.62.35,5.05,13.72-4.78,14.05-15.38,11.15-15.38,11.15l7.8-24.88h2.53,0Z" fill="#fff"/>
+    <path d="M164.07,175.85h13.12c-4.2-1.35-10.4-5.32-12.88-8.15,2-2.18,4.47-4.93,4.93-10.5h-6.8s1.3.75,1.3,2.35c0,1.47-.6,3.53-1.75,4.95-2-2.95-4.12-6.32-4.88-11.28,2.68-1.32,6.43-2.78,9.4-5.38,2.82-2.47,3.47-4.82,3.53-6.35v-.2c0-1.6-.62-3.1-1.78-4.22-1.97-1.95-5.07-2.75-8.35-2.15-2.62.5-4.85,1.9-5.97,2.93-3.95,3.72-4.45,9.85-4.45,12.62,0,.68.03,1.18.05,1.47-.22.1-.62.25-.62.25-2.9,1.07-10.62,3.12-13.38,9.47-.35.8-.85,2.55-.85,4.57,0,1.75.38,3.7,1.5,5.47,1.95,3.05,5.25,4.97,10.55,4.88,5.75-.1,11.43-4.03,12.43-4.75.97.93,3.55,3.35,4.9,4h0ZM164.07,140.35c-.68,4.28-6.22,8.6-7.57,9.18-.25-2.4-.12-6.2,1.88-9.3,1.32-2.05,3.1-2.95,4.53-2.45,1.15.4,1.28,1.45,1.18,2.57h0ZM156.38,168.95c-.78.47-3.82,2.03-6.68,2.3-2.65.25-7.05-.78-7.03-6.07,0-4.53,4.93-7.85,7.6-9,1.07,4.38,3.5,9.32,6.1,12.78h0Z" fill="#fff"/>
+    <path d="M203.95,126.88c7.8-1.88,14.23,4.22,14.8,4.65l2.23-7.07c-3.07-.92-25.45-8.5-41.28,9.55-9.72,11.1-12.1,33.85.22,39.95,13.2,6.53,27.77-1,28.85-1.53l6.02-19.2c.65-2.32,2.12-3.82,4.73-4.8h-20.95c3.05,1.28,2.82,3.57,2.6,4.53l-6.02,19.2c-.8.15-17.65,4.35-8.22-25.12,2.08-6.32,7.75-17.93,17.03-20.15h0Z" fill="#fff"/>
+  </g>
+</svg>
