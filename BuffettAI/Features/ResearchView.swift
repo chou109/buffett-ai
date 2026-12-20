@@ -5,14 +5,42 @@ struct ResearchView: View {
     @EnvironmentObject private var subscriptions: SubscriptionManager
     let symbol: String
     @State private var showingSubscription = false
+    @State private var tab: ResearchTab = .overview
+
+    private enum ResearchTab: String, CaseIterable, Identifiable {
+        case overview = "判断"
+        case derivation = "估值推导"
+        case financials = "财务数据"
+        case evidence = "证据来源"
+        case chat = "继续追问"
+
+        var id: String { rawValue }
+    }
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 if let report = store.report {
-                    ReportSummary(report: report)
-                    if let online = report.checks?.online ?? store.research {
-                        OnlineEvidenceView(research: online)
+                    Picker("研究栏目", selection: $tab) {
+                        ForEach(ResearchTab.allCases) { item in
+                            Text(item.rawValue).tag(item)
+                        }
+                    }
+                    .pickerStyle(.segmented)
+                    switch tab {
+                    case .overview:
+                        ReportSummary(report: report, isWatched: store.watchSymbols.contains(symbol))
+                        if let online = report.checks?.online ?? store.research {
+                            OnlineEvidenceView(research: online)
+                        }
+                    case .derivation:
+                        ValuationDerivationView(report: report)
+                    case .financials:
+                        FinancialsView(report: report)
+                    case .evidence:
+                        EvidenceView(report: report)
+                    case .chat:
+                        ResearchChatView(symbol: symbol, options: report.options)
                     }
                 } else if let research = store.research {
                     LimitedResearchView(research: research)
@@ -64,11 +92,23 @@ struct ResearchView: View {
 
 struct ReportSummary: View {
     let report: ResearchReport
+    let isWatched: Bool
+    @EnvironmentObject private var store: BuffettStore
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
-            Text(report.name).font(.title2.weight(.bold)).foregroundStyle(Color.buffettGreen)
-            Text(report.symbol + " · " + report.currency).font(.subheadline).foregroundStyle(.secondary)
+            HStack {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(report.name).font(.title2.weight(.bold)).foregroundStyle(Color.buffettGreen)
+                    Text(report.symbol + " · " + report.currency).font(.subheadline).foregroundStyle(.secondary)
+                }
+                Spacer()
+                Button { Task { await store.toggleWatch(report.symbol) } } label: {
+                    Image(systemName: isWatched ? "star.fill" : "star")
+                        .foregroundStyle(isWatched ? Color.buffettGold : .secondary)
+                }
+                .accessibilityLabel(isWatched ? "取消自选" : "加入自选")
+            }
             if let decision = report.decision {
                 VStack(alignment: .leading, spacing: 8) {
                     Text(decision.title).font(.headline)
@@ -173,5 +213,253 @@ struct OnlineEvidenceView: View {
         .padding(16)
         .background(.white, in: RoundedRectangle(cornerRadius: 18))
     }
+}
+
+struct ValuationDerivationView: View {
+    let report: ResearchReport
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            if let fair = report.fair, let buy = report.buy {
+                VStack(alignment: .leading, spacing: 10) {
+                    Text("参考价推导").font(.headline).foregroundStyle(Color.buffettGreen)
+                    Text("参考价是内在价值预留安全边际后的价格门槛，不等于巴菲特给出的报价。")
+                        .font(.subheadline).foregroundStyle(.secondary)
+                    HStack(spacing: 10) {
+                        MetricCard(title: "基准内在价值", value: appMoney(fair, currency: report.currency))
+                        MetricCard(title: "估值参考价", value: appMoney(buy, currency: report.currency))
+                    }
+                    if let options = report.options {
+                        Text("安全边际 \(appNumber(options.safety, digits: 1))% · 折现率 \(appNumber(options.discount, digits: 1))% · 永续增速 \(appNumber(options.terminal, digits: 1))%")
+                            .font(.caption).foregroundStyle(.secondary)
+                    }
+                }
+                .padding(16)
+                .background(Color.buffettGreen.opacity(0.08), in: RoundedRectangle(cornerRadius: 16))
+
+                if let derivation = report.derivation {
+                    VStack(alignment: .leading, spacing: 10) {
+                        Text("计算过程").font(.headline)
+                        if let normal = report.normal, let cashPerShare = report.cashPerShare {
+                            Text("常态股东盈余 \(appNumber(normal / 100, digits: 2)) 亿 \(report.base ?? report.currency)，每股现金流基数 \(appMoney(cashPerShare, currency: report.currency))。")
+                        }
+                        if let growth = report.growth {
+                            Text("前五年增长假设 \(appNumber(growth, digits: 1))%，再逐步过渡到永续增长。")
+                        }
+                        if let pvSum = derivation.pvSum, let terminal = derivation.discountCheck?.value ?? derivation.terminalAtTen {
+                            Text("前十年现金流现值 \(appNumber(pvSum, digits: 2))，终值部分 \(appNumber(terminal, digits: 2))，合计得到基准内在价值。")
+                        }
+                        if let rawBuy = derivation.rawBuy {
+                            Text("未取整的折价结果 \(appMoney(rawBuy, currency: report.currency))，页面参考价按分向下取整。")
+                        }
+                    }
+                    .font(.subheadline)
+                    .padding(16)
+                    .background(.white, in: RoundedRectangle(cornerRadius: 16))
+                }
+
+                if let scenarios = report.scenarios, !scenarios.isEmpty {
+                    VStack(alignment: .leading, spacing: 10) {
+                        Text("情景估值").font(.headline)
+                        ForEach(scenarios) { scenario in
+                            HStack {
+                                Text(scenario.label ?? "情景")
+                                Spacer()
+                                Text(appMoney(scenario.value, currency: report.currency)).monospacedDigit()
+                                if let growth = scenario.growth {
+                                    Text("增长 \(appNumber(growth, digits: 1))%")
+                                        .font(.caption).foregroundStyle(.secondary)
+                                }
+                            }
+                            .font(.subheadline)
+                        }
+                    }
+                    .padding(16)
+                    .background(.white, in: RoundedRectangle(cornerRadius: 16))
+                }
+            } else {
+                Text("当前资料不满足现金流折现条件，暂不提供内在价值和参考价。")
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                    .padding(16)
+                    .background(.white, in: RoundedRectangle(cornerRadius: 16))
+            }
+        }
+    }
+}
+
+struct FinancialsView: View {
+    let report: ResearchReport
+
+    private let fields: [(String, KeyPath<FiscalSnapshot, Double?>)] = [
+        ("营业收入", \.revenue), ("净利润", \.profit), ("经营现金流", \.ocf),
+        ("资本开支", \.capex), ("自由现金流", \.fcf), ("现金", \.cash),
+        ("长期债务", \.debt), ("股东权益", \.equity), ("股数", \.shares)
+    ]
+
+    private var periods: [FiscalSnapshot] {
+        var values = report.history ?? []
+        if let current = report.current, !values.contains(where: { $0.id == current.id }) {
+            values.append(current)
+        }
+        return values.reversed()
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            Text("财务数据").font(.headline).foregroundStyle(Color.buffettGreen)
+            Text("以下数据按后端报告返回的财报口径展示，空白表示当前报告没有匹配到该字段。")
+                .font(.caption).foregroundStyle(.secondary)
+            if periods.isEmpty {
+                Text("当前报告没有可展示的历史财报。")
+                    .foregroundStyle(.secondary)
+            } else {
+                ForEach(fields.indices, id: \.self) { index in
+                    let title = fields[index].0
+                    let keyPath = fields[index].1
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text(title).font(.subheadline.weight(.medium))
+                        ForEach(periods) { period in
+                            let value = period[keyPath: keyPath].map { $0 / 100 }
+                            HStack {
+                                Text(period.end ?? period.period ?? "未知期间")
+                                    .font(.caption).foregroundStyle(.secondary)
+                                Spacer()
+                                Text(appNumber(value, digits: 2))
+                                    .font(.caption.monospacedDigit())
+                            }
+                        }
+                    }
+                    .padding(12)
+                    .background(.white, in: RoundedRectangle(cornerRadius: 12))
+                }
+            }
+        }
+    }
+}
+
+struct EvidenceView: View {
+    let report: ResearchReport
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            Text("证据来源").font(.headline).foregroundStyle(Color.buffettGreen)
+            if let sources = report.sources, !sources.isEmpty {
+                VStack(alignment: .leading, spacing: 10) {
+                    Text("财报与数据来源").font(.subheadline.weight(.semibold))
+                    ForEach(sources) { source in
+                        if let urlString = source.url, let url = URL(string: urlString) {
+                            Link(destination: url) {
+                                VStack(alignment: .leading, spacing: 3) {
+                                    Text("\(source.form ?? "财报") · \(source.end ?? "")")
+                                        .foregroundStyle(Color.buffettGreen)
+                                    Text(source.filed ?? "披露日期未知")
+                                        .font(.caption).foregroundStyle(.secondary)
+                                }
+                            }
+                        }
+                    }
+                }
+                .padding(16)
+                .background(.white, in: RoundedRectangle(cornerRadius: 16))
+            }
+            if let methods = report.methodSources, !methods.isEmpty {
+                VStack(alignment: .leading, spacing: 10) {
+                    Text("方法参考").font(.subheadline.weight(.semibold))
+                    ForEach(methods) { source in
+                        VStack(alignment: .leading, spacing: 4) {
+                            if let urlString = source.url, let url = URL(string: urlString) {
+                                Link("\(source.year.map(String.init) ?? "") 年 · \(source.title ?? "股东信")", destination: url)
+                                    .foregroundStyle(Color.buffettGreen)
+                            }
+                            if let text = source.text, !text.isEmpty {
+                                Text(text).font(.caption)
+                            }
+                        }
+                    }
+                }
+                .padding(16)
+                .background(.white, in: RoundedRectangle(cornerRadius: 16))
+            }
+            if let quote = report.quoteUrl, let url = URL(string: quote) {
+                Link("查看历史行情来源", destination: url)
+                    .font(.subheadline)
+                    .foregroundStyle(Color.buffettGreen)
+            }
+        }
+    }
+}
+
+struct ResearchChatView: View {
+    let symbol: String
+    let options: AnalysisOptions?
+    @State private var question = ""
+    @State private var answers: [AskResponse] = []
+    @State private var isLoading = false
+    @State private var errorMessage: String?
+    private let api = APIClient()
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            Text("继续追问").font(.headline).foregroundStyle(Color.buffettGreen)
+            Text("问题会发送到现有研究后端，并结合当前公司的研究资料回答。")
+                .font(.caption).foregroundStyle(.secondary)
+            ForEach(answers) { answer in
+                VStack(alignment: .leading, spacing: 8) {
+                    if let caseName = answer.`case`, !caseName.isEmpty {
+                        Text(caseName).font(.caption.weight(.semibold)).foregroundStyle(Color.buffettGold)
+                    }
+                    Text(answer.answer).font(.subheadline)
+                    if let sources = answer.sources, !sources.isEmpty {
+                        Text("参考资料 \(sources.count) 条").font(.caption).foregroundStyle(.secondary)
+                    }
+                }
+                .padding(14)
+                .background(.white, in: RoundedRectangle(cornerRadius: 14))
+            }
+            if let errorMessage {
+                Text(errorMessage).font(.caption).foregroundStyle(.red)
+            }
+            HStack(alignment: .bottom, spacing: 8) {
+                TextField("例如：估值参考价是怎么算出来的？", text: $question, axis: .vertical)
+                    .lineLimit(1...4)
+                    .textFieldStyle(.roundedBorder)
+                Button {
+                    Task { await ask() }
+                } label: {
+                    Image(systemName: isLoading ? "hourglass" : "arrow.up.circle.fill")
+                        .font(.title2)
+                }
+                .disabled(isLoading || question.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                .tint(Color.buffettGreen)
+            }
+        }
+    }
+
+    private func ask() async {
+        let text = question.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !text.isEmpty else { return }
+        isLoading = true
+        errorMessage = nil
+        question = ""
+        do {
+            answers.append(try await api.ask(text, symbol: symbol, options: options))
+        } catch {
+            errorMessage = error.localizedDescription
+            question = text
+        }
+        isLoading = false
+    }
+}
+
+private func appNumber(_ value: Double?, digits: Int = 2) -> String {
+    guard let value else { return "—" }
+    return value.formatted(.number.precision(.fractionLength(digits)))
+}
+
+private func appMoney(_ value: Double?, currency: String) -> String {
+    guard let value else { return "—" }
+    let symbol = currency == "USD" ? "$" : currency + " "
+    return symbol + appNumber(value)
 }
 

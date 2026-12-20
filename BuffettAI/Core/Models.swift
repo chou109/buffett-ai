@@ -34,6 +34,10 @@ struct HomeResponse: Codable {
     let library: LibrarySummary
 }
 
+struct WatchSummary: Codable {
+    let watch: [String]
+}
+
 struct ResearchStatus: Codable {
     let phase: String?
     let available: Bool
@@ -153,15 +157,35 @@ struct Decision: Codable {
     let trigger: String
 }
 
-struct FiscalSnapshot: Codable {
+struct FiscalSnapshot: Codable, Identifiable {
     let period: String?
     let end: String?
+    let filed: String?
+    let form: String?
+    let published: String?
+    let preliminary: Bool?
     let revenue: Double?
     let profit: Double?
     let ocf: Double?
     let capex: Double?
     let fcf: Double?
     let shares: Double?
+    let cash: Double?
+    let debt: Double?
+    let equity: Double?
+    let operating: Double?
+    let buyback: Double?
+    let dividend: Double?
+    let sbc: Double?
+    let rd: Double?
+    let gross: Double?
+    let debtDue: Double?
+    let receivables: Double?
+    let inventory: Double?
+    let url: String?
+    let tags: [String: String]?
+
+    var id: String { (end ?? "") + (form ?? "") + (url ?? "") }
 }
 
 struct ReportMetrics: Codable {
@@ -184,14 +208,125 @@ struct ResearchReport: Codable {
     let priceDate: String?
     let specialty: String?
     let priceBasis: String?
+    let base: String?
+    let asof: String?
+    let close: Double?
+    let why: String?
+    let moat: String?
+    let normal: Double?
+    let cashPerShare: Double?
+    let growth: Double?
+    let defaultGrowth: Double?
+    let options: AnalysisOptions?
     let decision: Decision?
+    let lens: BuffettLens?
+    let profile: CompanyProfile?
     let current: FiscalSnapshot?
+    let history: [FiscalSnapshot]?
+    let sources: [FiscalSnapshot]?
+    let scenarios: [ValuationScenario]?
+    let derivation: ValuationDerivation?
+    let methodSources: [MethodSource]?
     let metrics: ReportMetrics?
     let blockers: [String]?
     let warnings: [String]?
     let business: String?
     let risk: String?
     let checks: ReportChecks?
+}
+
+struct CompanyProfile: Codable {
+    let description: String?
+    let url: String?
+    let sector: String?
+    let industry: String?
+}
+
+struct BuffettLens: Codable {
+    let title: String?
+    let year: Int?
+    let url: String?
+    let text: String?
+    let relation: String?
+    let reason: String?
+    let signal: String?
+    let outlook: String?
+    let check: String?
+}
+
+struct ValuationScenario: Codable, Identifiable {
+    let label: String?
+    let value: Double?
+    let buy: Double?
+    let discount: Double?
+    let growth: Double?
+    let terminalValue: Double?
+
+    var id: String { label ?? UUID().uuidString }
+}
+
+struct DiscountYear: Codable, Identifiable {
+    let growth: Double?
+    let cash: Double?
+    let pv: Double?
+
+    var id: String { "\(growth ?? 0)-\(cash ?? 0)-\(pv ?? 0)" }
+}
+
+struct DiscountCheck: Codable {
+    let rate: Double?
+    let value: Double?
+    let buy: Double?
+}
+
+struct ValuationDerivation: Codable {
+    let median: Double?
+    let inputs: [Double]?
+    let weights: [Double]?
+    let years: [DiscountYear]?
+    let pvSum: Double?
+    let terminalAtTen: Double?
+    let rawBuy: Double?
+    let discountCheck: DiscountCheck?
+}
+
+struct MethodSource: Codable, Identifiable {
+    let key: String?
+    let title: String?
+    let year: Int?
+    let url: String?
+    let location: String?
+    let text: String?
+
+    var id: String { (key ?? "") + (url ?? "") }
+}
+
+struct AskRequest: Codable {
+    let question: String
+    let symbol: String
+    let document: String
+    let asof: String
+    let options: AnalysisOptions
+    let model: String
+}
+
+struct AskResponse: Codable, Identifiable {
+    let answer: String
+    let `case`: String?
+    let model: String?
+    let verified: Bool?
+    let sources: [AskSource]?
+
+    var id: String { answer }
+}
+
+struct AskSource: Codable, Identifiable {
+    let title: String?
+    let year: Int?
+    let url: String?
+    let excerpt: String?
+
+    var id: String { url ?? title ?? UUID().uuidString }
 }
 
 struct ReportChecks: Codable {

@@ -4,6 +4,7 @@ import Foundation
 @MainActor
 final class BuffettStore: ObservableObject {
     @Published private(set) var home: HomeResponse?
+    @Published private(set) var watchSymbols: [String] = []
     @Published private(set) var searchResults: [SearchMatch] = []
     @Published private(set) var research: WebResearch?
     @Published private(set) var report: ResearchReport?
@@ -21,7 +22,10 @@ final class BuffettStore: ObservableObject {
     func loadHome() async {
         isLoading = true
         defer { isLoading = false }
-        do { home = try await api.home() }
+        do {
+            home = try await api.home()
+            watchSymbols = home?.watch ?? []
+        }
         catch { errorMessage = error.localizedDescription }
     }
 
@@ -59,6 +63,16 @@ final class BuffettStore: ObservableObject {
 
     func clearError() {
         errorMessage = nil
+    }
+
+    func toggleWatch(_ symbol: String) async {
+        let enabled = !watchSymbols.contains(symbol)
+        do {
+            let summary = try await api.toggleWatch(symbol, enabled: enabled)
+            watchSymbols = summary.watch
+        } catch {
+            errorMessage = error.localizedDescription
+        }
     }
 }
 

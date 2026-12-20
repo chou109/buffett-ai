@@ -37,6 +37,19 @@ struct APIClient {
         try await request(path: "api/report", method: "POST", body: ReportRequest(symbol: symbol, asof: "", options: options))
     }
 
+    func toggleWatch(_ symbol: String, enabled: Bool) async throws -> WatchSummary {
+        let encoded = symbol.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) ?? symbol
+        var components = URLComponents(url: baseURL.appendingPathComponent("api/watch/\(encoded)"), resolvingAgainstBaseURL: false)
+        components?.queryItems = [URLQueryItem(name: "enabled", value: enabled ? "true" : "false")]
+        guard let url = components?.url else { throw APIError.invalidURL }
+        return try await send(url: url, method: "PUT", body: Optional<String>.none)
+    }
+
+    func ask(_ question: String, symbol: String, options: AnalysisOptions?) async throws -> AskResponse {
+        let body = AskRequest(question: question, symbol: symbol, document: "", asof: "", options: options ?? .init(), model: "")
+        return try await request(path: "api/ask", method: "POST", body: body)
+    }
+
     private func request<Response: Decodable, Body: Encodable>(path: String, method: String, body: Body?) async throws -> Response {
         guard let url = URL(string: path, relativeTo: baseURL) else { throw APIError.invalidURL }
         return try await send(url: url, method: method, body: body)

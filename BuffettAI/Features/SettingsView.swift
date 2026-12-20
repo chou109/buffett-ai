@@ -6,8 +6,8 @@ struct WatchlistView: View {
     var body: some View {
         NavigationStack {
             List {
-                if let watch = store.home?.watch, !watch.isEmpty {
-                    ForEach(watch, id: \.self) { symbol in
+                if !store.watchSymbols.isEmpty {
+                    ForEach(store.watchSymbols, id: \.self) { symbol in
                         NavigationLink(symbol) { ResearchView(symbol: symbol) }
                     }
                 } else {
