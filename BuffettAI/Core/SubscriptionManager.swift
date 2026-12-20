@@ -67,7 +67,9 @@ final class SubscriptionManager: ObservableObject {
     }
 
     private func listenForTransactions() -> Task<Void, Never> {
-        Task.detached { [weak self] in
+        // 当前 App 先用 StoreKit 2 读取本机权益。正式上线后，权益还必须由服务器
+        // 校验交易并同步到账号，不能只信任客户端状态。
+        Task { [weak self] in
             for await result in Transaction.updates {
                 guard let self else { return }
                 if let transaction = try? await self.checkVerified(result) {

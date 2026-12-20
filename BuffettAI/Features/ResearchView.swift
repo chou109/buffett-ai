@@ -32,8 +32,11 @@ struct ResearchView: View {
         .background(Color.buffettPaper.ignoresSafeArea())
         .navigationTitle(symbol)
         .navigationBarTitleDisplayMode(.inline)
-        .task { await store.loadResearch(symbol) }
-        .refreshable { await store.loadResearch(symbol) }
+        .task { await store.loadResearch(symbol, includeReport: subscriptions.hasActiveSubscription) }
+        .refreshable { await store.loadResearch(symbol, includeReport: subscriptions.hasActiveSubscription) }
+        .onChange(of: subscriptions.hasActiveSubscription) { _, active in
+            if active { Task { await store.loadResearch(symbol, includeReport: true) } }
+        }
         .safeAreaInset(edge: .bottom) {
             if !subscriptions.hasActiveSubscription {
                 Button { showingSubscription = true } label: {

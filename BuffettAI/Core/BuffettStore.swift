@@ -38,7 +38,7 @@ final class BuffettStore: ObservableObject {
         searchResults = []
     }
 
-    func loadResearch(_ symbol: String) async {
+    func loadResearch(_ symbol: String, includeReport: Bool) async {
         isLoading = true
         report = nil
         research = nil
@@ -46,8 +46,10 @@ final class BuffettStore: ObservableObject {
         do {
             phase = "正在联网核对公司资料"
             research = try await api.prepareResearch(symbol)
-            phase = "正在计算估值和研究结论"
-            report = try await api.report(symbol)
+            if includeReport {
+                phase = "正在计算估值和研究结论"
+                report = try await api.report(symbol)
+            }
         } catch {
             errorMessage = error.localizedDescription
         }

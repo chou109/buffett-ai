@@ -121,6 +121,8 @@ com.chou109.buffettai.yearly
 6. 完成隐私政策、数据删除说明、客服入口和 App Review 测试账号或演示模式。
 7. 在 TestFlight 真机测试不同地区、退款和订阅到期场景。
 
+订阅服务器需要实现的接口、交易校验和通知处理见 [`docs/IAP_BACKEND_CONTRACT.md`](docs/IAP_BACKEND_CONTRACT.md)。当前 App 的 StoreKit 代码和本地配置用于开发测试，不能替代生产服务器校验。
+
 ## 发布流程
 
 ```text
