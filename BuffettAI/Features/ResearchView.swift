@@ -37,6 +37,14 @@ struct ResearchView: View {
         .onChange(of: subscriptions.hasActiveSubscription) { _, active in
             if active { Task { await store.loadResearch(symbol, includeReport: true) } }
         }
+        .alert("研究暂时不可用", isPresented: Binding(
+            get: { store.errorMessage != nil },
+            set: { if !$0 { store.clearError() } }
+        )) {
+            Button("知道了", role: .cancel) { store.clearError() }
+        } message: {
+            Text(store.errorMessage ?? "请稍后重试。")
+        }
         .safeAreaInset(edge: .bottom) {
             if !subscriptions.hasActiveSubscription {
                 Button { showingSubscription = true } label: {
