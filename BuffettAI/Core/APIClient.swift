@@ -50,6 +50,18 @@ struct APIClient {
         return try await request(path: "api/ask", method: "POST", body: body)
     }
 
+    func saveDecision(_ report: ResearchReport, note: String) async throws -> DecisionResponse {
+        let body = DecisionRequest(
+            symbol: report.symbol,
+            asof: report.asof ?? "",
+            options: report.options ?? .init(),
+            note: note,
+            priceDate: report.priceDate ?? "",
+            version: report.model
+        )
+        return try await request(path: "api/decisions", method: "POST", body: body)
+    }
+
     private func request<Response: Decodable, Body: Encodable>(path: String, method: String, body: Body?) async throws -> Response {
         guard let url = URL(string: path, relativeTo: baseURL) else { throw APIError.invalidURL }
         return try await send(url: url, method: method, body: body)

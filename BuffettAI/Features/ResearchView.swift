@@ -6,6 +6,9 @@ struct ResearchView: View {
     let symbol: String
     @State private var showingSubscription = false
     @State private var tab: ResearchTab = .overview
+    @State private var note = ""
+    @State private var isSaving = false
+    @State private var saveMessage: String?
 
     private enum ResearchTab: String, CaseIterable, Identifiable {
         case overview = "判断"
@@ -33,6 +36,33 @@ struct ResearchView: View {
                         if let online = report.checks?.online ?? store.research {
                             OnlineEvidenceView(research: online)
                         }
+                        VStack(alignment: .leading, spacing: 10) {
+                            Text("保存研究判断").font(.headline)
+                            TextField("记录风险、假设或下次复核条件（选填）", text: $note, axis: .vertical)
+                                .lineLimit(2...4)
+                                .textFieldStyle(.roundedBorder)
+                            Button {
+                                Task {
+                                    isSaving = true
+                                    if await store.saveDecision(report, note: note) {
+                                        saveMessage = "判断已保存"
+                                        note = ""
+                                    }
+                                    isSaving = false
+                                }
+                            } label: {
+                                Label(isSaving ? "保存中…" : "保存当前判断", systemImage: "bookmark")
+                                    .frame(maxWidth: .infinity)
+                            }
+                            .buttonStyle(.borderedProminent)
+                            .tint(Color.buffettGreen)
+                            .disabled(isSaving)
+                            if let saveMessage {
+                                Text(saveMessage).font(.caption).foregroundStyle(Color.buffettGreen)
+                            }
+                        }
+                        .padding(16)
+                        .background(.white, in: RoundedRectangle(cornerRadius: 16))
                     case .derivation:
                         ValuationDerivationView(report: report)
                     case .financials:

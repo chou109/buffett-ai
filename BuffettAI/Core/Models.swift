@@ -206,6 +206,7 @@ struct ResearchReport: Codable {
     let margin: Double?
     let verdict: String?
     let priceDate: String?
+    let model: Int?
     let specialty: String?
     let priceBasis: String?
     let base: String?
@@ -327,6 +328,19 @@ struct AskSource: Codable, Identifiable {
     let excerpt: String?
 
     var id: String { url ?? title ?? UUID().uuidString }
+}
+
+struct DecisionRequest: Codable {
+    let symbol: String
+    let asof: String
+    let options: AnalysisOptions
+    let note: String
+    let priceDate: String
+    let version: Int?
+}
+
+struct DecisionResponse: Codable {
+    let id: Int
 }
 
 struct ReportChecks: Codable {

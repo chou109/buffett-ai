@@ -74,5 +74,16 @@ final class BuffettStore: ObservableObject {
             errorMessage = error.localizedDescription
         }
     }
+
+    func saveDecision(_ report: ResearchReport, note: String) async -> Bool {
+        do {
+            _ = try await api.saveDecision(report, note: note)
+            await loadHome()
+            return true
+        } catch {
+            errorMessage = error.localizedDescription
+            return false
+        }
+    }
 }
 
