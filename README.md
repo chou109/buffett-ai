@@ -97,10 +97,10 @@ BuffettAI/
 ### 打开项目
 
 ```bash
-open BuffettAI.xcodeproj
+open BuffettAI/BuffettAI.xcodeproj
 ```
 
-在 Xcode 中选择 `BuffettAI` Scheme，确认 Signing & Capabilities 使用你自己的 Team，直接运行即可。默认 API 地址为 `https://macmini.blog`，它可以在 `App/Core/AppConfig.swift` 中修改。
+在 Xcode 中选择 `BuffettAI` Scheme，确认 Signing & Capabilities 使用你自己的 Team，直接运行即可。默认 API 地址为 `https://macmini.blog`，它可以在 `BuffettAI/App/AppConfig.swift` 中修改。
 
 ### StoreKit 本地测试
 
@@ -155,6 +155,7 @@ Xcode 可以自动管理开发证书、发布证书和 Provisioning Profile。�
 ## 许可
 
 当前仓库为项目内部开发仓库。正式开源或商业发布前，请补充明确的许可证、第三方依赖清单、隐私政策和服务条款。
+
 
 
 
