@@ -379,6 +379,13 @@ struct ResearchContext: Codable {
     let history: [ChatHistory]
 }
 
+struct FileRecord: Codable, Identifiable, Hashable {
+    let id: String
+    let name: String
+    let ticker: String
+    let pages: Int
+}
+
 struct ChatHistory: Codable, Identifiable {
     let question: String
     let result: AskResponse?
