@@ -1,0 +1,30 @@
+import SwiftUI
+
+struct ContentView: View {
+    var body: some View {
+        TabView {
+            HomeView()
+                .tabItem { Label("研究", systemImage: "chart.line.uptrend.xyaxis") }
+
+            WatchlistView()
+                .tabItem { Label("自选", systemImage: "star") }
+
+            SettingsView()
+                .tabItem { Label("设置", systemImage: "gearshape") }
+        }
+        .tint(Color.buffettGreen)
+    }
+}
+
+extension Color {
+    static let buffettGreen = Color(red: 0.05, green: 0.30, blue: 0.24)
+    static let buffettGold = Color(red: 0.65, green: 0.47, blue: 0.22)
+    static let buffettPaper = Color(red: 0.97, green: 0.96, blue: 0.92)
+}
+
+#Preview {
+    ContentView()
+        .environmentObject(BuffettStore())
+        .environmentObject(SubscriptionManager())
+}
+

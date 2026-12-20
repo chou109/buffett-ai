@@ -1,0 +1,136 @@
+import SwiftUI
+
+struct HomeView: View {
+    @EnvironmentObject private var store: BuffettStore
+    @State private var query = ""
+    @State private var showingSubscription = false
+
+    private var filteredItems: [CompanySummary] {
+        guard !query.isEmpty else { return store.home?.items ?? [] }
+        let value = query.lowercased()
+        return (store.home?.items ?? []).filter {
+            $0.symbol.lowercased().contains(value) || $0.displayName.lowercased().contains(value)
+        }
+    }
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 20) {
+                    hero
+                    searchBox
+                    if store.isLoading && store.home == nil {
+                        ProgressView("正在读取研究首页…")
+                            .frame(maxWidth: .infinity, alignment: .center)
+                    } else {
+                        companyList
+                    }
+                }
+                .padding(.horizontal, 20)
+                .padding(.vertical, 18)
+            }
+            .background(Color.buffettPaper.ignoresSafeArea())
+            .navigationTitle("研究首页")
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button { showingSubscription = true } label: {
+                        Image(systemName: "crown")
+                    }
+                    .accessibilityLabel("查看订阅")
+                }
+            }
+            .sheet(isPresented: $showingSubscription) { SubscriptionView() }
+            .task { await store.loadHomeIfNeeded() }
+            .refreshable { await store.loadHome() }
+            .alert("提示", isPresented: Binding(get: { store.errorMessage != nil }, set: { if !$0 { store.clearError() } })) {
+                Button("知道了", role: .cancel) { store.clearError() }
+            } message: { Text(store.errorMessage ?? "") }
+        }
+    }
+
+    private var hero: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text("VALUE INVESTING")
+                .font(.caption.weight(.semibold))
+                .tracking(2)
+                .foregroundStyle(Color.buffettGold)
+            Text("把公司看懂，再谈价格")
+                .font(.system(size: 30, weight: .bold, design: .serif))
+                .foregroundStyle(Color.buffettGreen)
+            Text("公开资料、估值推导和长期经营证据，集中在一份研究报告里。")
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+        }
+        .padding(.top, 8)
+    }
+
+    private var searchBox: some View {
+        HStack(spacing: 10) {
+            Image(systemName: "magnifyingglass")
+                .foregroundStyle(.secondary)
+            TextField("输入公司名称或股票代码", text: $query)
+                .textInputAutocapitalization(.characters)
+                .submitLabel(.search)
+                .onSubmit { Task { await store.search(query) } }
+            if !query.isEmpty {
+                Button { query = ""; store.clearSearch() } label: {
+                    Image(systemName: "xmark.circle.fill")
+                        .foregroundStyle(.secondary)
+                }
+            }
+        }
+        .padding(14)
+        .background(.white, in: RoundedRectangle(cornerRadius: 14))
+        .overlay(RoundedRectangle(cornerRadius: 14).stroke(Color.black.opacity(0.06)))
+    }
+
+    private var companyList: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack {
+                Text("常用公司").font(.headline)
+                Spacer()
+                if let date = store.home?.date { Text(date).font(.caption).foregroundStyle(.secondary) }
+            }
+            if !store.searchResults.isEmpty {
+                ForEach(store.searchResults) { match in
+                    NavigationLink(value: match.symbol) {
+                        CompanyRow(symbol: match.symbol, name: match.company, verdict: nil)
+                    }
+                }
+            }
+            ForEach(filteredItems) { item in
+                NavigationLink(value: item.symbol) {
+                    CompanyRow(symbol: item.symbol, name: item.displayName, verdict: item.verdict)
+                }
+            }
+        }
+        .navigationDestination(for: String.self) { symbol in
+            ResearchView(symbol: symbol)
+        }
+    }
+}
+
+struct CompanyRow: View {
+    let symbol: String
+    let name: String
+    let verdict: String?
+
+    var body: some View {
+        HStack(spacing: 12) {
+            RoundedRectangle(cornerRadius: 10)
+                .fill(Color.buffettGreen.opacity(0.1))
+                .frame(width: 42, height: 42)
+                .overlay(Text(String(name.prefix(1))).font(.headline).foregroundStyle(Color.buffettGreen))
+            VStack(alignment: .leading, spacing: 3) {
+                Text(name).font(.body.weight(.medium))
+                Text(symbol).font(.caption).foregroundStyle(.secondary)
+            }
+            Spacer()
+            if let verdict { Text(verdict).font(.caption).foregroundStyle(.secondary).lineLimit(1) }
+            Image(systemName: "chevron.right").font(.caption).foregroundStyle(.tertiary)
+        }
+        .padding(12)
+        .background(.white, in: RoundedRectangle(cornerRadius: 14))
+    }
+}
+

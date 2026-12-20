@@ -1,0 +1,62 @@
+import Combine
+import Foundation
+
+@MainActor
+final class BuffettStore: ObservableObject {
+    @Published private(set) var home: HomeResponse?
+    @Published private(set) var searchResults: [SearchMatch] = []
+    @Published private(set) var research: WebResearch?
+    @Published private(set) var report: ResearchReport?
+    @Published private(set) var isLoading = false
+    @Published private(set) var phase: String?
+    @Published var errorMessage: String?
+
+    private let api = APIClient()
+
+    func loadHomeIfNeeded() async {
+        guard home == nil else { return }
+        await loadHome()
+    }
+
+    func loadHome() async {
+        isLoading = true
+        defer { isLoading = false }
+        do { home = try await api.home() }
+        catch { errorMessage = error.localizedDescription }
+    }
+
+    func search(_ query: String) async {
+        guard !query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+            searchResults = []
+            return
+        }
+        do { searchResults = try await api.search(query) }
+        catch { searchResults = [] }
+    }
+
+    func clearSearch() {
+        searchResults = []
+    }
+
+    func loadResearch(_ symbol: String) async {
+        isLoading = true
+        report = nil
+        research = nil
+        errorMessage = nil
+        do {
+            phase = "正在联网核对公司资料"
+            research = try await api.prepareResearch(symbol)
+            phase = "正在计算估值和研究结论"
+            report = try await api.report(symbol)
+        } catch {
+            errorMessage = error.localizedDescription
+        }
+        phase = nil
+        isLoading = false
+    }
+
+    func clearError() {
+        errorMessage = nil
+    }
+}
+

@@ -27,3 +27,8 @@ AuthKey_*.json
 .vscode/
 Thumbs.db
 
+# Website generated files
+Website/frontend/test-results/
+Website/frontend/tsconfig.tsbuildinfo
+
+

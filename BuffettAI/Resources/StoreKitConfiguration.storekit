@@ -1,0 +1,40 @@
+{
+  "identifier" : "com.chou109.buffettai.storekit",
+  "products" : [
+    {
+      "displayPrice" : "28.00",
+      "familyShareable" : false,
+      "internalID" : "monthly-local",
+      "locale" : "zh_CN",
+      "productID" : "com.chou109.buffettai.monthly",
+      "referenceName" : "研究订阅月度",
+      "type" : "Auto-Renewable Subscription",
+      "subscription" : {
+        "duration" : "1 Month",
+        "groupLevel" : 1,
+        "groupName" : "Buffett AI 研究订阅"
+      }
+    },
+    {
+      "displayPrice" : "198.00",
+      "familyShareable" : false,
+      "internalID" : "yearly-local",
+      "locale" : "zh_CN",
+      "productID" : "com.chou109.buffettai.yearly",
+      "referenceName" : "研究订阅年度",
+      "type" : "Auto-Renewable Subscription",
+      "subscription" : {
+        "duration" : "1 Year",
+        "groupLevel" : 1,
+        "groupName" : "Buffett AI 研究订阅"
+      }
+    }
+  ],
+  "settings" : {
+    "_failTransactionsEnabled" : false,
+    "_locale" : "zh_CN",
+    "_storefront" : "CHN"
+  },
+  "version" : 1
+}
+
