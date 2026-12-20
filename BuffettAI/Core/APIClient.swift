@@ -45,8 +45,8 @@ struct APIClient {
         return try await send(url: url, method: "PUT", body: Optional<String>.none)
     }
 
-    func ask(_ question: String, symbol: String, options: AnalysisOptions?) async throws -> AskResponse {
-        let body = AskRequest(question: question, symbol: symbol, document: "", asof: "", options: options ?? .init(), model: "")
+    func ask(_ question: String, symbol: String, options: AnalysisOptions?, document: String = "") async throws -> AskResponse {
+        let body = AskRequest(question: question, symbol: symbol, document: document, asof: "", options: options ?? .init(), model: "")
         return try await request(path: "api/ask", method: "POST", body: body)
     }
 
@@ -68,6 +68,41 @@ struct APIClient {
 
     func savedDecision(_ id: Int) async throws -> ResearchReport {
         try await request(path: "api/decisions/\(id)", method: "GET", body: Optional<String>.none)
+    }
+
+    func context(_ symbol: String) async throws -> ResearchContext {
+        var components = URLComponents(url: baseURL.appendingPathComponent("api/context"), resolvingAgainstBaseURL: false)
+        components?.queryItems = [URLQueryItem(name: "ticker", value: symbol)]
+        guard let url = components?.url else { throw APIError.invalidURL }
+        return try await send(url: url, method: "GET", body: Optional<String>.none)
+    }
+
+    func uploadDocument(_ fileURL: URL, symbol: String) async throws -> FileRecord {
+        let data = try Data(contentsOf: fileURL)
+        guard data.count <= 20 * 1024 * 1024 else { throw APIError.fileTooLarge }
+        let boundary = "Boundary-\(UUID().uuidString)"
+        var components = URLComponents(url: baseURL.appendingPathComponent("api/upload"), resolvingAgainstBaseURL: false)
+        components?.queryItems = [URLQueryItem(name: "ticker", value: symbol)]
+        guard let url = components?.url else { throw APIError.invalidURL }
+        var request = URLRequest(url: url)
+        request.httpMethod = "POST"
+        request.timeoutInterval = 90
+        request.setValue("multipart/form-data; boundary=\(boundary)", forHTTPHeaderField: "Content-Type")
+        request.setValue("application/json", forHTTPHeaderField: "Accept")
+        var body = Data()
+        body.append(Data("--\(boundary)\r\n".utf8))
+        body.append(Data("Content-Disposition: form-data; name=\"file\"; filename=\"\(fileURL.lastPathComponent)\"\r\n".utf8))
+        body.append(Data("Content-Type: application/octet-stream\r\n\r\n".utf8))
+        body.append(data)
+        body.append(Data("\r\n--\(boundary)--\r\n".utf8))
+        let (responseData, response) = try await URLSession.shared.upload(for: request, from: body)
+        guard let http = response as? HTTPURLResponse else { throw APIError.invalidResponse }
+        guard 200..<300 ~= http.statusCode else {
+            let detail = (try? decoder.decode(ServerError.self, from: responseData).detail) ?? "财报导入失败，请稍后重试。"
+            throw APIError.server(detail)
+        }
+        do { return try decoder.decode(FileRecord.self, from: responseData) }
+        catch { throw APIError.invalidResponse }
     }
 
     private func request<Response: Decodable, Body: Encodable>(path: String, method: String, body: Body?) async throws -> Response {

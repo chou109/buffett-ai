@@ -225,6 +225,8 @@ struct ResearchReport: Codable {
     let current: FiscalSnapshot?
     let history: [FiscalSnapshot]?
     let sources: [FiscalSnapshot]?
+    let trend: [PricePoint]?
+    let quoteUrl: String?
     let scenarios: [ValuationScenario]?
     let derivation: ValuationDerivation?
     let methodSources: [MethodSource]?
@@ -234,6 +236,19 @@ struct ResearchReport: Codable {
     let business: String?
     let risk: String?
     let checks: ReportChecks?
+}
+
+struct PricePoint: Codable, Identifiable {
+    let date: String
+    let value: Double
+
+    var id: String { date }
+
+    init(from decoder: Decoder) throws {
+        var container = try decoder.unkeyedContainer()
+        date = try container.decode(String.self)
+        value = try container.decode(Double.self)
+    }
 }
 
 struct CompanyProfile: Codable {
@@ -359,6 +374,19 @@ struct SavedDecision: Codable, Identifiable {
     let snapshot: CompanySummary?
 }
 
+struct ResearchContext: Codable {
+    let documents: [FileRecord]
+    let history: [ChatHistory]
+}
+
+struct ChatHistory: Codable, Identifiable {
+    let question: String
+    let result: AskResponse?
+    let created: String?
+
+    var id: String { question + (created ?? "") }
+}
+
 struct ReportChecks: Codable {
     let online: WebResearch?
     let trend: String?
@@ -370,6 +398,7 @@ enum APIError: LocalizedError {
     case server(String)
     case invalidResponse
     case researchUnavailable
+    case fileTooLarge
 
     var errorDescription: String? {
         switch self {
@@ -377,6 +406,7 @@ enum APIError: LocalizedError {
         case .server(let message): return message
         case .invalidResponse: return "服务器返回的数据无法读取。"
         case .researchUnavailable: return "暂时没有取得完整研究资料，请稍后重试。"
+        case .fileTooLarge: return "文件超过 20 MB，无法导入。"
         }
     }
 }

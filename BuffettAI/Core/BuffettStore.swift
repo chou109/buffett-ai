@@ -7,6 +7,7 @@ final class BuffettStore: ObservableObject {
     @Published private(set) var watchSymbols: [String] = []
     @Published private(set) var decisions: [SavedDecision] = []
     @Published private(set) var savedReport: ResearchReport?
+    @Published private(set) var documents: [FileRecord] = []
     @Published private(set) var searchResults: [SearchMatch] = []
     @Published private(set) var research: WebResearch?
     @Published private(set) var report: ResearchReport?
@@ -56,6 +57,7 @@ final class BuffettStore: ObservableObject {
                 phase = "正在计算估值和研究结论"
                 report = try await api.report(symbol)
             }
+            await loadContext(symbol)
         } catch {
             errorMessage = error.localizedDescription
         }
@@ -100,6 +102,8 @@ final class BuffettStore: ObservableObject {
     }
 
     func loadDecisions() async {
+        isLoading = true
+        defer { isLoading = false }
         do {
             decisions = try await api.decisions()
         } catch {
@@ -113,6 +117,25 @@ final class BuffettStore: ObservableObject {
             savedReport = try await api.savedDecision(id)
         } catch {
             errorMessage = error.localizedDescription
+        }
+    }
+
+    func loadContext(_ symbol: String) async {
+        do {
+            documents = try await api.context(symbol).documents
+        } catch {
+            documents = []
+        }
+    }
+
+    func uploadDocument(_ fileURL: URL, symbol: String) async -> Bool {
+        do {
+            let file = try await api.uploadDocument(fileURL, symbol: symbol)
+            documents.insert(file, at: 0)
+            return true
+        } catch {
+            errorMessage = error.localizedDescription
+            return false
         }
     }
 }

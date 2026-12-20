@@ -1,4 +1,5 @@
 import SwiftUI
+import UniformTypeIdentifiers
 
 struct ResearchView: View {
     @EnvironmentObject private var store: BuffettStore
@@ -9,6 +10,8 @@ struct ResearchView: View {
     @State private var note = ""
     @State private var isSaving = false
     @State private var saveMessage: String?
+    @State private var showingImporter = false
+    @State private var uploadMessage: String?
 
     private enum ResearchTab: String, CaseIterable, Identifiable {
         case overview = "判断"
@@ -35,6 +38,17 @@ struct ResearchView: View {
                         ReportSummary(report: report, isWatched: store.watchSymbols.contains(symbol))
                         if let online = report.checks?.online ?? store.research {
                             OnlineEvidenceView(research: online)
+                        }
+                        HStack {
+                            Button {
+                                showingImporter = true
+                            } label: {
+                                Label("导入财报", systemImage: "doc.badge.plus")
+                            }
+                            .buttonStyle(.bordered)
+                            if let uploadMessage {
+                                Text(uploadMessage).font(.caption).foregroundStyle(Color.buffettGreen)
+                            }
                         }
                         VStack(alignment: .leading, spacing: 10) {
                             Text("保存研究判断").font(.headline)
@@ -103,6 +117,20 @@ struct ResearchView: View {
         } message: {
             Text(store.errorMessage ?? "请稍后重试。")
         }
+        .fileImporter(
+            isPresented: $showingImporter,
+            allowedContentTypes: [.pdf, .plainText, .commaSeparatedText],
+            allowsMultipleSelection: false
+        ) { result in
+            guard case .success(let urls) = result, let url = urls.first else { return }
+            Task {
+                let accessed = url.startAccessingSecurityScopedResource()
+                defer { if accessed { url.stopAccessingSecurityScopedResource() } }
+                if await store.uploadDocument(url, symbol: symbol) {
+                    uploadMessage = "已导入 \(url.lastPathComponent)"
+                }
+            }
+        }
         .safeAreaInset(edge: .bottom) {
             if !subscriptions.hasActiveSubscription {
                 Button { showingSubscription = true } label: {
@@ -152,6 +180,9 @@ struct ReportSummary: View {
                 MetricCard(title: "当前价格", value: money(report.price, currency: report.currency))
                 MetricCard(title: "内在价值", value: money(report.fair, currency: report.currency))
                 MetricCard(title: "参考价", value: money(report.buy, currency: report.currency))
+            }
+            if let trend = report.trend, trend.count > 1 {
+                PriceTrendChart(points: trend, currency: report.currency)
             }
             if let risk = report.risk, !risk.isEmpty {
                 Label(risk, systemImage: "exclamationmark.triangle")
@@ -330,12 +361,12 @@ struct ValuationDerivationView: View {
                     Text("调整估值假设").font(.headline)
                     Toggle("手动指定前五年增长率", isOn: $manualGrowth)
                     if manualGrowth {
-                        Stepper("增长率 (appNumber(growth, digits: 1))%", value: $growth, in: -8...15, step: 0.5)
+                        Stepper("增长率 \(appNumber(growth, digits: 1))%", value: $growth, in: -8...15, step: 0.5)
                     }
-                    Stepper("折现率 (appNumber(discount, digits: 1))%", value: $discount, in: 5...20, step: 0.5)
-                    Stepper("永续增长 (appNumber(terminal, digits: 1))%", value: $terminal, in: 0...5, step: 0.5)
-                    Stepper("安全边际 (appNumber(safety, digits: 1))%", value: $safety, in: 0...60, step: 1)
-                    Stepper("维持性资本开支比例 (appNumber(maintenance, digits: 0))%", value: $maintenance, in: 50...100, step: 5)
+                    Stepper("折现率 \(appNumber(discount, digits: 1))%", value: $discount, in: 5...20, step: 0.5)
+                    Stepper("永续增长 \(appNumber(terminal, digits: 1))%", value: $terminal, in: 0...5, step: 0.5)
+                    Stepper("安全边际 \(appNumber(safety, digits: 1))%", value: $safety, in: 0...60, step: 1)
+                    Stepper("维持性资本开支比例 \(appNumber(maintenance, digits: 0))%", value: $maintenance, in: 50...100, step: 5)
                     Button("按新假设重新计算") {
                         let options = AnalysisOptions(
                             growth: manualGrowth ? growth : nil,
@@ -470,10 +501,12 @@ struct EvidenceView: View {
 struct ResearchChatView: View {
     let symbol: String
     let options: AnalysisOptions?
+    @EnvironmentObject private var store: BuffettStore
     @State private var question = ""
     @State private var answers: [AskResponse] = []
     @State private var isLoading = false
     @State private var errorMessage: String?
+    @State private var selectedDocument = ""
     private let api = APIClient()
 
     var body: some View {
@@ -481,6 +514,15 @@ struct ResearchChatView: View {
             Text("继续追问").font(.headline).foregroundStyle(Color.buffettGreen)
             Text("问题会发送到现有研究后端，并结合当前公司的研究资料回答。")
                 .font(.caption).foregroundStyle(.secondary)
+            if !store.documents.isEmpty {
+                Picker("关联资料", selection: $selectedDocument) {
+                    Text("不关联资料").tag("")
+                    ForEach(store.documents) { document in
+                        Text("\(document.name) · \(document.pages) 页").tag(document.id)
+                    }
+                }
+                .pickerStyle(.menu)
+            }
             ForEach(answers) { answer in
                 VStack(alignment: .leading, spacing: 8) {
                     if let caseName = answer.`case`, !caseName.isEmpty {
@@ -520,12 +562,60 @@ struct ResearchChatView: View {
         errorMessage = nil
         question = ""
         do {
-            answers.append(try await api.ask(text, symbol: symbol, options: options))
+            answers.append(try await api.ask(text, symbol: symbol, options: options, document: selectedDocument))
         } catch {
             errorMessage = error.localizedDescription
             question = text
         }
         isLoading = false
+    }
+}
+
+struct PriceTrendChart: View {
+    let points: [PricePoint]
+    let currency: String
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            HStack {
+                Text("收盘价走势").font(.caption.weight(.semibold))
+                Spacer()
+                if let last = points.last {
+                    Text(appMoney(last.value, currency: currency))
+                        .font(.caption.monospacedDigit())
+                        .foregroundStyle(.secondary)
+                }
+            }
+            GeometryReader { proxy in
+                let values = points.map(\.value)
+                let minimum = values.min() ?? 0
+                let maximum = values.max() ?? 1
+                let range = max(maximum - minimum, 0.0001)
+                Path { path in
+                    for (index, point) in points.enumerated() {
+                        let x = proxy.size.width * CGFloat(index) / CGFloat(max(points.count - 1, 1))
+                        let y = proxy.size.height * (1 - CGFloat((point.value - minimum) / range))
+                        if index == 0 { path.move(to: CGPoint(x: x, y: y)) }
+                        else { path.addLine(to: CGPoint(x: x, y: y)) }
+                    }
+                }
+                .stroke(Color.buffettGreen, style: StrokeStyle(lineWidth: 2.5, lineCap: .round, lineJoin: .round))
+                .background {
+                    RoundedRectangle(cornerRadius: 8)
+                        .fill(Color.buffettGreen.opacity(0.04))
+                }
+            }
+            .frame(height: 120)
+            if let first = points.first, let last = points.last {
+                HStack {
+                    Text(first.date).font(.caption2).foregroundStyle(.tertiary)
+                    Spacer()
+                    Text(last.date).font(.caption2).foregroundStyle(.tertiary)
+                }
+            }
+        }
+        .padding(12)
+        .background(Color.buffettPaper, in: RoundedRectangle(cornerRadius: 12))
     }
 }
 
