@@ -85,5 +85,16 @@ final class BuffettStore: ObservableObject {
             return false
         }
     }
+
+    func recalculate(_ symbol: String, options: AnalysisOptions) async {
+        isLoading = true
+        errorMessage = nil
+        defer { isLoading = false }
+        do {
+            report = try await api.report(symbol, options: options)
+        } catch {
+            errorMessage = error.localizedDescription
+        }
+    }
 }
 

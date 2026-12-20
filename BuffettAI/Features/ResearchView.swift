@@ -247,6 +247,24 @@ struct OnlineEvidenceView: View {
 
 struct ValuationDerivationView: View {
     let report: ResearchReport
+    @EnvironmentObject private var store: BuffettStore
+    @State private var manualGrowth = false
+    @State private var growth = 8.0
+    @State private var discount = 10.0
+    @State private var terminal = 2.0
+    @State private var safety = 25.0
+    @State private var maintenance = 100.0
+
+    init(report: ResearchReport) {
+        self.report = report
+        let options = report.options ?? .init()
+        _manualGrowth = State(initialValue: options.growth != nil)
+        _growth = State(initialValue: options.growth ?? report.growth ?? 8)
+        _discount = State(initialValue: options.discount)
+        _terminal = State(initialValue: options.terminal)
+        _safety = State(initialValue: options.safety)
+        _maintenance = State(initialValue: options.maintenance)
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
@@ -307,6 +325,35 @@ struct ValuationDerivationView: View {
                     .padding(16)
                     .background(.white, in: RoundedRectangle(cornerRadius: 16))
                 }
+
+                VStack(alignment: .leading, spacing: 10) {
+                    Text("调整估值假设").font(.headline)
+                    Toggle("手动指定前五年增长率", isOn: $manualGrowth)
+                    if manualGrowth {
+                        Stepper("增长率 (appNumber(growth, digits: 1))%", value: $growth, in: -8...15, step: 0.5)
+                    }
+                    Stepper("折现率 (appNumber(discount, digits: 1))%", value: $discount, in: 5...20, step: 0.5)
+                    Stepper("永续增长 (appNumber(terminal, digits: 1))%", value: $terminal, in: 0...5, step: 0.5)
+                    Stepper("安全边际 (appNumber(safety, digits: 1))%", value: $safety, in: 0...60, step: 1)
+                    Stepper("维持性资本开支比例 (appNumber(maintenance, digits: 0))%", value: $maintenance, in: 50...100, step: 5)
+                    Button("按新假设重新计算") {
+                        let options = AnalysisOptions(
+                            growth: manualGrowth ? growth : nil,
+                            discount: discount,
+                            terminal: terminal,
+                            safety: safety,
+                            maintenance: maintenance,
+                            price: report.price
+                        )
+                        Task { await store.recalculate(report.symbol, options: options) }
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .tint(Color.buffettGreen)
+                    .disabled(store.isLoading)
+                }
+                .font(.subheadline)
+                .padding(16)
+                .background(.white, in: RoundedRectangle(cornerRadius: 16))
             } else {
                 Text("当前资料不满足现金流折现条件，暂不提供内在价值和参考价。")
                     .font(.subheadline)
