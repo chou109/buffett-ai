@@ -6,6 +6,9 @@ struct ContentView: View {
             HomeView()
                 .tabItem { Label("研究", systemImage: "chart.line.uptrend.xyaxis") }
 
+            HistoryView()
+                .tabItem { Label("记录", systemImage: "clock.arrow.circlepath") }
+
             WatchlistView()
                 .tabItem { Label("自选", systemImage: "star") }
 

@@ -343,6 +343,22 @@ struct DecisionResponse: Codable {
     let id: Int
 }
 
+struct SavedDecision: Codable, Identifiable {
+    let id: Int
+    let ticker: String
+    let note: String
+    let asof: String
+    let created: String?
+    let fiscal: String?
+    let why: String?
+    let forecast: Double?
+    let actual: Double?
+    let error: Double?
+    let filing: String?
+    let filed: String?
+    let snapshot: CompanySummary?
+}
+
 struct ReportChecks: Codable {
     let online: WebResearch?
     let trend: String?

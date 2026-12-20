@@ -5,6 +5,8 @@ import Foundation
 final class BuffettStore: ObservableObject {
     @Published private(set) var home: HomeResponse?
     @Published private(set) var watchSymbols: [String] = []
+    @Published private(set) var decisions: [SavedDecision] = []
+    @Published private(set) var savedReport: ResearchReport?
     @Published private(set) var searchResults: [SearchMatch] = []
     @Published private(set) var research: WebResearch?
     @Published private(set) var report: ResearchReport?
@@ -92,6 +94,23 @@ final class BuffettStore: ObservableObject {
         defer { isLoading = false }
         do {
             report = try await api.report(symbol, options: options)
+        } catch {
+            errorMessage = error.localizedDescription
+        }
+    }
+
+    func loadDecisions() async {
+        do {
+            decisions = try await api.decisions()
+        } catch {
+            errorMessage = error.localizedDescription
+        }
+    }
+
+    func loadSavedDecision(_ id: Int) async {
+        savedReport = nil
+        do {
+            savedReport = try await api.savedDecision(id)
         } catch {
             errorMessage = error.localizedDescription
         }
