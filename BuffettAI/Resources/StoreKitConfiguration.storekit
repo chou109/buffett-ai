@@ -1,40 +1,152 @@
 {
+  "appPolicies" : {
+    "eula" : "",
+    "policies" : [
+      {
+        "locale" : "en_US",
+        "policyText" : "",
+        "policyURL" : ""
+      }
+    ]
+  },
   "identifier" : "com.chou109.buffettai.storekit",
+  "nonRenewingSubscriptions" : [
+
+  ],
   "products" : [
-    {
-      "displayPrice" : "28.00",
-      "familyShareable" : false,
-      "internalID" : "monthly-local",
-      "locale" : "zh_CN",
-      "productID" : "com.chou109.buffettai.monthly",
-      "referenceName" : "研究订阅月度",
-      "type" : "Auto-Renewable Subscription",
-      "subscription" : {
-        "duration" : "1 Month",
-        "groupLevel" : 1,
-        "groupName" : "Buffett AI 研究订阅"
-      }
-    },
-    {
-      "displayPrice" : "198.00",
-      "familyShareable" : false,
-      "internalID" : "yearly-local",
-      "locale" : "zh_CN",
-      "productID" : "com.chou109.buffettai.yearly",
-      "referenceName" : "研究订阅年度",
-      "type" : "Auto-Renewable Subscription",
-      "subscription" : {
-        "duration" : "1 Year",
-        "groupLevel" : 1,
-        "groupName" : "Buffett AI 研究订阅"
-      }
-    }
+
   ],
   "settings" : {
     "_failTransactionsEnabled" : false,
-    "_locale" : "zh_CN",
-    "_storefront" : "CHN"
+    "_locale" : "zh_Hans",
+    "_storefront" : "CHN",
+    "_storeKitErrors" : [
+      {
+        "current" : null,
+        "enabled" : false,
+        "name" : "Load Products"
+      },
+      {
+        "current" : null,
+        "enabled" : false,
+        "name" : "Purchase"
+      },
+      {
+        "current" : null,
+        "enabled" : false,
+        "name" : "Verification"
+      },
+      {
+        "current" : null,
+        "enabled" : false,
+        "name" : "App Store Sync"
+      },
+      {
+        "current" : null,
+        "enabled" : false,
+        "name" : "Subscription Status"
+      },
+      {
+        "current" : null,
+        "enabled" : false,
+        "name" : "App Transaction"
+      },
+      {
+        "current" : null,
+        "enabled" : false,
+        "name" : "Manage Subscriptions Sheet"
+      },
+      {
+        "current" : null,
+        "enabled" : false,
+        "name" : "Refund Request Sheet"
+      },
+      {
+        "current" : null,
+        "enabled" : false,
+        "name" : "Offer Code Redeem Sheet"
+      }
+    ]
   },
-  "version" : 1
-}
+  "subscriptionGroups" : [
+    {
+      "id" : "8136F347",
+      "localizations" : [
 
+      ],
+      "name" : "Buffett AI 研究订阅",
+      "subscriptions" : [
+        {
+          "adHocOffers" : [
+
+          ],
+          "codeOffers" : [
+
+          ],
+          "displayPrice" : "28.00",
+          "familyShareable" : false,
+          "groupNumber" : 1,
+          "internalID" : "C863C667",
+          "introductoryOffer" : null,
+          "localizations" : [
+            {
+              "description" : "财报研究、估值推导和研究追问",
+              "displayName" : "研究订阅月度",
+              "locale" : "zh_Hans"
+            },
+            {
+              "description" : "Financial research, valuation and follow-up questions",
+              "displayName" : "Monthly Research Subscription",
+              "locale" : "en_US"
+            }
+          ],
+          "productID" : "com.chou109.buffettai.monthly",
+          "recurringSubscriptionPeriod" : "P1M",
+          "referenceName" : "研究订阅月度",
+          "subscriptionGroupID" : "8136F347",
+          "type" : "RecurringSubscription",
+          "winbackOffers" : [
+
+          ]
+        },
+        {
+          "adHocOffers" : [
+
+          ],
+          "codeOffers" : [
+
+          ],
+          "displayPrice" : "198.00",
+          "familyShareable" : false,
+          "groupNumber" : 1,
+          "internalID" : "46842728",
+          "introductoryOffer" : null,
+          "localizations" : [
+            {
+              "description" : "财报研究、估值推导和研究追问",
+              "displayName" : "研究订阅年度",
+              "locale" : "zh_Hans"
+            },
+            {
+              "description" : "Financial research, valuation and follow-up questions",
+              "displayName" : "Annual Research Subscription",
+              "locale" : "en_US"
+            }
+          ],
+          "productID" : "com.chou109.buffettai.yearly",
+          "recurringSubscriptionPeriod" : "P1Y",
+          "referenceName" : "研究订阅年度",
+          "subscriptionGroupID" : "8136F347",
+          "type" : "RecurringSubscription",
+          "winbackOffers" : [
+
+          ]
+        }
+      ]
+    }
+  ],
+  "version" : {
+    "major" : 4,
+    "minor" : 0
+  }
+}
