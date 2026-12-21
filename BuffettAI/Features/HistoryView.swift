@@ -2,6 +2,11 @@ import SwiftUI
 
 struct HistoryView: View {
     @EnvironmentObject private var store: BuffettStore
+    @Environment(\.locale) private var locale
+
+    private var isEnglish: Bool {
+        locale.identifier.lowercased().hasPrefix("en")
+    }
 
     var body: some View {
         NavigationStack {
@@ -21,7 +26,7 @@ struct HistoryView: View {
                         } label: {
                             VStack(alignment: .leading, spacing: 5) {
                                 HStack {
-                                    Text(decision.snapshot?.displayName ?? decision.ticker)
+                                    Text(decision.snapshot?.displayName(isEnglish: isEnglish) ?? decision.ticker)
                                         .font(.headline)
                                     Spacer()
                                     Text(decision.asof)

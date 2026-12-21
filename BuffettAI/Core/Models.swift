@@ -14,6 +14,16 @@ struct CompanySummary: Codable, Identifiable, Hashable {
 
     var id: String { symbol }
     var displayName: String { name ?? company ?? symbol }
+
+    func displayName(isEnglish: Bool) -> String {
+        if isEnglish {
+            if let company, !company.isEmpty, company.caseInsensitiveCompare(symbol) != .orderedSame {
+                return company
+            }
+            return name ?? company ?? symbol
+        }
+        return name ?? company ?? symbol
+    }
 }
 
 struct LibrarySummary: Codable {
@@ -199,6 +209,7 @@ struct ReportMetrics: Codable {
 struct ResearchReport: Codable {
     let symbol: String
     let name: String
+    let company: String?
     let currency: String
     let price: Double?
     let fair: Double?

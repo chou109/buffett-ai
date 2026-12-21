@@ -4,6 +4,7 @@ import UniformTypeIdentifiers
 struct ResearchView: View {
     @EnvironmentObject private var store: BuffettStore
     @EnvironmentObject private var subscriptions: SubscriptionManager
+    @Environment(\.locale) private var locale
     let symbol: String
     @State private var showingSubscription = false
     @State private var tab: ResearchTab = .overview
@@ -82,7 +83,10 @@ struct ResearchView: View {
                         ResearchChatView(symbol: symbol, options: report.options)
                     }
                 } else if let research = store.research {
-                    LimitedResearchView(research: research)
+                    LimitedResearchView(
+                        research: research,
+                        preferredName: store.home?.items.first(where: { $0.symbol == symbol })?.displayName(isEnglish: locale.identifier.lowercased().hasPrefix("en"))
+                    )
                 } else if store.isLoading {
                     VStack(spacing: 14) {
                         ProgressView()
@@ -175,12 +179,27 @@ struct ReportSummary: View {
     let report: ResearchReport
     let isWatched: Bool
     @EnvironmentObject private var store: BuffettStore
+    @Environment(\.locale) private var locale
+
+    private var isEnglish: Bool {
+        locale.identifier.lowercased().hasPrefix("en")
+    }
+
+    private var companyName: String {
+        if isEnglish,
+           let company = report.company,
+           !company.isEmpty,
+           company.caseInsensitiveCompare(report.symbol) != .orderedSame {
+            return company
+        }
+        return report.name
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             HStack {
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(report.name).font(.title2.weight(.bold)).foregroundStyle(Color.buffettGreen)
+                    Text(companyName).font(.title2.weight(.bold)).foregroundStyle(Color.buffettGreen)
                     Text(report.symbol + " · " + report.currency).font(.subheadline).foregroundStyle(.secondary)
                 }
                 Spacer()
@@ -239,10 +258,11 @@ struct MetricCard: View {
 
 struct LimitedResearchView: View {
     let research: WebResearch
+    let preferredName: String?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
-            Text(LocalizedStringKey(research.name ?? "公司研究")).font(.title2.weight(.bold))
+            Text(preferredName ?? research.name ?? "公司研究").font(.title2.weight(.bold))
             if let assessment = research.assessment {
                 Text(assessment.title).font(.headline)
                 Text(assessment.reason)

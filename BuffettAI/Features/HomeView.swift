@@ -107,13 +107,17 @@ struct HomeView: View {
             if !store.searchResults.isEmpty {
                 ForEach(store.searchResults) { match in
                     NavigationLink(value: match.symbol) {
-                        CompanyRow(symbol: match.symbol, name: match.company, verdict: nil)
+                        CompanyRow(
+                            symbol: match.symbol,
+                            name: store.home?.items.first(where: { $0.symbol == match.symbol })?.displayName(isEnglish: isEnglish) ?? match.company,
+                            verdict: nil
+                        )
                     }
                 }
             }
             ForEach(filteredItems) { item in
                 NavigationLink(value: item.symbol) {
-                    CompanyRow(symbol: item.symbol, name: item.displayName, verdict: item.verdict)
+                    CompanyRow(symbol: item.symbol, name: item.displayName(isEnglish: isEnglish), verdict: item.verdict)
                 }
             }
         }
