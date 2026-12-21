@@ -2,8 +2,13 @@ import SwiftUI
 
 struct HomeView: View {
     @EnvironmentObject private var store: BuffettStore
+    @Environment(\.locale) private var locale
     @State private var query = ""
     @State private var showingSubscription = false
+
+    private var isEnglish: Bool {
+        locale.identifier.lowercased().hasPrefix("en")
+    }
 
     private var filteredItems: [CompanySummary] {
         guard !query.isEmpty else { return store.home?.items ?? [] }
@@ -16,7 +21,7 @@ struct HomeView: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 20) {
+                LazyVStack(alignment: .leading, spacing: 16) {
                     hero
                     searchBox
                     if store.isLoading && store.home == nil {
@@ -26,11 +31,12 @@ struct HomeView: View {
                         companyList
                     }
                 }
-                .padding(.horizontal, 20)
-                .padding(.vertical, 18)
+                .padding(.horizontal, 16)
+                .padding(.vertical, 14)
             }
             .background(Color.buffettPaper.ignoresSafeArea())
-            .navigationTitle("研究首页")
+            .scrollIndicators(.hidden)
+            .navigationTitle(isEnglish ? "Research" : "研究首页")
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button { showingSubscription = true } label: {
@@ -42,6 +48,9 @@ struct HomeView: View {
             .sheet(isPresented: $showingSubscription) { SubscriptionView() }
             .task { await store.loadHomeIfNeeded() }
             .refreshable { await store.loadHome() }
+            .navigationDestination(for: String.self) { symbol in
+                ResearchView(symbol: symbol)
+            }
             .alert("提示", isPresented: Binding(get: { store.errorMessage != nil }, set: { if !$0 { store.clearError() } })) {
                 Button("知道了", role: .cancel) { store.clearError() }
             } message: { Text(store.errorMessage ?? "") }
@@ -61,7 +70,10 @@ struct HomeView: View {
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
         }
-        .padding(.top, 8)
+        .padding(18)
+        .background(.white, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).stroke(Color.black.opacity(0.04)))
+        .shadow(color: .black.opacity(0.04), radius: 12, y: 5)
     }
 
     private var searchBox: some View {
@@ -82,6 +94,7 @@ struct HomeView: View {
         .padding(14)
         .background(.white, in: RoundedRectangle(cornerRadius: 14))
         .overlay(RoundedRectangle(cornerRadius: 14).stroke(Color.black.opacity(0.06)))
+        .shadow(color: .black.opacity(0.035), radius: 8, y: 3)
     }
 
     private var companyList: some View {
@@ -103,9 +116,6 @@ struct HomeView: View {
                     CompanyRow(symbol: item.symbol, name: item.displayName, verdict: item.verdict)
                 }
             }
-        }
-        .navigationDestination(for: String.self) { symbol in
-            ResearchView(symbol: symbol)
         }
     }
 }
@@ -131,6 +141,8 @@ struct CompanyRow: View {
         }
         .padding(12)
         .background(.white, in: RoundedRectangle(cornerRadius: 14))
+        .overlay(RoundedRectangle(cornerRadius: 14).stroke(Color.black.opacity(0.035)))
+        .shadow(color: .black.opacity(0.035), radius: 7, y: 3)
     }
 }
 

@@ -1,6 +1,8 @@
 import SwiftUI
 
 struct ContentView: View {
+    @AppStorage("appLanguage") private var appLanguage = AppLanguage.chinese.rawValue
+
     var body: some View {
         TabView {
             HomeView()
@@ -16,6 +18,9 @@ struct ContentView: View {
                 .tabItem { Label("设置", systemImage: "gearshape") }
         }
         .tint(Color.buffettGreen)
+        .environment(\.locale, Locale(identifier: appLanguage))
+        .toolbarBackground(Color.buffettPaper, for: .tabBar)
+        .toolbarBackground(.visible, for: .tabBar)
     }
 }
 

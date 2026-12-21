@@ -14,3 +14,12 @@ enum AppConfig {
     static let productIDs: Set<String> = [monthlyProductID, yearlyProductID]
 }
 
+enum AppLanguage: String, CaseIterable, Identifiable {
+    case chinese = "zh-Hans"
+    case english = "en"
+
+    var id: String { rawValue }
+
+    var locale: Locale { Locale(identifier: rawValue) }
+}
+

@@ -14,6 +14,9 @@ struct WatchlistView: View {
                     ContentUnavailableView("还没有自选公司", systemImage: "star", description: Text("在研究页面保存公司后，会显示在这里。"))
                 }
             }
+            .listStyle(.insetGrouped)
+            .scrollContentBackground(.hidden)
+            .background(Color.buffettPaper.ignoresSafeArea())
             .navigationTitle("我的自选")
             .refreshable { await store.loadHome() }
         }
@@ -23,10 +26,18 @@ struct WatchlistView: View {
 struct SettingsView: View {
     @EnvironmentObject private var subscriptions: SubscriptionManager
     @State private var showingSubscription = false
+    @AppStorage("appLanguage") private var appLanguage = AppLanguage.chinese.rawValue
 
     var body: some View {
         NavigationStack {
             List {
+                Section("语言") {
+                    Picker("界面语言", selection: $appLanguage) {
+                        Text("中文").tag(AppLanguage.chinese.rawValue)
+                        Text("English").tag(AppLanguage.english.rawValue)
+                    }
+                    .pickerStyle(.segmented)
+                }
                 Section("订阅") {
                     HStack {
                         Label("研究订阅", systemImage: "crown")
@@ -45,6 +56,9 @@ struct SettingsView: View {
                         .foregroundStyle(.secondary)
                 }
             }
+            .listStyle(.insetGrouped)
+            .scrollContentBackground(.hidden)
+            .background(Color.buffettPaper.ignoresSafeArea())
             .navigationTitle("设置")
             .sheet(isPresented: $showingSubscription) { SubscriptionView() }
             .alert("提示", isPresented: Binding(get: { subscriptions.message != nil }, set: { if !$0 { subscriptions.message = nil } })) {

@@ -27,12 +27,7 @@ struct ResearchView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 if let report = store.report {
-                    Picker("研究栏目", selection: $tab) {
-                        ForEach(ResearchTab.allCases) { item in
-                            Text(item.rawValue).tag(item)
-                        }
-                    }
-                    .pickerStyle(.segmented)
+                    researchTabPicker
                     switch tab {
                     case .overview:
                         ReportSummary(report: report, isWatched: store.watchSymbols.contains(symbol))
@@ -146,6 +141,34 @@ struct ResearchView: View {
         }
         .sheet(isPresented: $showingSubscription) { SubscriptionView() }
     }
+
+    private var researchTabPicker: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 8) {
+                ForEach(ResearchTab.allCases) { item in
+                    Button {
+                        tab = item
+                    } label: {
+                        Text(LocalizedStringKey(item.rawValue))
+                            .font(.caption.weight(.semibold))
+                            .lineLimit(1)
+                            .padding(.horizontal, 12)
+                            .padding(.vertical, 9)
+                            .foregroundStyle(tab == item ? .white : Color.buffettGreen)
+                            .background(
+                                tab == item ? Color.buffettGreen : Color.white,
+                                in: Capsule(style: .continuous)
+                            )
+                            .overlay(Capsule(style: .continuous).stroke(Color.buffettGreen.opacity(0.12)))
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityAddTraits(tab == item ? .isSelected : [])
+                }
+            }
+            .padding(.vertical, 2)
+        }
+        .scrollClipDisabled()
+    }
 }
 
 struct ReportSummary: View {
@@ -207,7 +230,7 @@ struct MetricCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 5) {
-            Text(title).font(.caption).foregroundStyle(.secondary)
+            Text(LocalizedStringKey(title)).font(.caption).foregroundStyle(.secondary)
             Text(value).font(.headline.monospacedDigit()).lineLimit(1).minimumScaleFactor(0.7)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -219,11 +242,11 @@ struct LimitedResearchView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
-            Text(research.name ?? "公司研究").font(.title2.weight(.bold))
+            Text(LocalizedStringKey(research.name ?? "公司研究")).font(.title2.weight(.bold))
             if let assessment = research.assessment {
                 Text(assessment.title).font(.headline)
                 Text(assessment.reason)
-                Text("下一步：" + assessment.check).font(.caption).foregroundStyle(.secondary)
+                    Text("下一步：\(assessment.check)").font(.caption).foregroundStyle(.secondary)
             }
             if let gaps = research.gaps, !gaps.isEmpty {
                 VStack(alignment: .leading, spacing: 7) {
@@ -239,6 +262,11 @@ struct LimitedResearchView: View {
 
 struct OnlineEvidenceView: View {
     let research: WebResearch
+    @Environment(\.locale) private var locale
+
+    private var isEnglish: Bool {
+        locale.identifier.lowercased().hasPrefix("en")
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -246,7 +274,9 @@ struct OnlineEvidenceView: View {
                 .font(.headline)
                 .foregroundStyle(Color.buffettGreen)
             if let overview = research.overview {
-                Text("最新财务摘要 · \(overview.end ?? "")")
+                Text(isEnglish
+                     ? "Latest financial summary · \(overview.end ?? "")"
+                     : "最新财务摘要 · \(overview.end ?? "")")
                     .font(.subheadline.weight(.medium))
                 ForEach(overview.rows ?? []) { row in
                     HStack {
@@ -259,16 +289,20 @@ struct OnlineEvidenceView: View {
                 }
             }
             if let comparison = research.comparison {
-                Text("管理层指引：\(comparison.low.formatted(.number.precision(.fractionLength(1))))% 至 \(comparison.high.formatted(.number.precision(.fractionLength(1))))%")
+                let low = comparison.low.formatted(.number.precision(.fractionLength(1)))
+                let high = comparison.high.formatted(.number.precision(.fractionLength(1)))
+                Text(isEnglish ? "Management guidance: \(low)% to \(high)%" : "管理层指引：\(low)% 至 \(high)%")
                     .font(.caption)
             }
             if let industry = research.industry {
-                Text("行业：\(industry.title)，样本 \(industry.count) 家")
+                Text(isEnglish ? "Industry: \(industry.title), sample of \(industry.count)" : "行业：\(industry.title)，样本 \(industry.count) 家")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
             if let checked = research.checked {
-                Text("核对时间 \(checked)").font(.caption2).foregroundStyle(.tertiary)
+                Text(isEnglish ? "Checked at \(checked)" : "核对时间 \(checked)")
+                    .font(.caption2)
+                    .foregroundStyle(.tertiary)
             }
         }
         .padding(16)
@@ -279,12 +313,17 @@ struct OnlineEvidenceView: View {
 struct ValuationDerivationView: View {
     let report: ResearchReport
     @EnvironmentObject private var store: BuffettStore
+    @Environment(\.locale) private var locale
     @State private var manualGrowth = false
     @State private var growth = 8.0
     @State private var discount = 10.0
     @State private var terminal = 2.0
     @State private var safety = 25.0
     @State private var maintenance = 100.0
+
+    private var isEnglish: Bool {
+        locale.identifier.lowercased().hasPrefix("en")
+    }
 
     init(report: ResearchReport) {
         self.report = report
@@ -302,14 +341,21 @@ struct ValuationDerivationView: View {
             if let fair = report.fair, let buy = report.buy {
                 VStack(alignment: .leading, spacing: 10) {
                     Text("参考价推导").font(.headline).foregroundStyle(Color.buffettGreen)
-                    Text("参考价是内在价值预留安全边际后的价格门槛，不等于巴菲特给出的报价。")
+                    Text(isEnglish
+                         ? "The reference price is the price threshold after reserving a margin of safety. It is not a quote from Warren Buffett."
+                         : "参考价是内在价值预留安全边际后的价格门槛，不等于巴菲特给出的报价。")
                         .font(.subheadline).foregroundStyle(.secondary)
                     HStack(spacing: 10) {
                         MetricCard(title: "基准内在价值", value: appMoney(fair, currency: report.currency))
                         MetricCard(title: "估值参考价", value: appMoney(buy, currency: report.currency))
                     }
                     if let options = report.options {
-                        Text("安全边际 \(appNumber(options.safety, digits: 1))% · 折现率 \(appNumber(options.discount, digits: 1))% · 永续增速 \(appNumber(options.terminal, digits: 1))%")
+                        let safety = appNumber(options.safety, digits: 1)
+                        let discount = appNumber(options.discount, digits: 1)
+                        let terminal = appNumber(options.terminal, digits: 1)
+                        Text(isEnglish
+                             ? "Margin of safety \(safety)% · Discount rate \(discount)% · Terminal growth \(terminal)%"
+                             : "安全边际 \(safety)% · 折现率 \(discount)% · 永续增速 \(terminal)%")
                             .font(.caption).foregroundStyle(.secondary)
                     }
                 }
@@ -320,16 +366,31 @@ struct ValuationDerivationView: View {
                     VStack(alignment: .leading, spacing: 10) {
                         Text("计算过程").font(.headline)
                         if let normal = report.normal, let cashPerShare = report.cashPerShare {
-                            Text("常态股东盈余 \(appNumber(normal / 100, digits: 2)) 亿 \(report.base ?? report.currency)，每股现金流基数 \(appMoney(cashPerShare, currency: report.currency))。")
+                            let earnings = appNumber(normal / 100, digits: 2)
+                            let base = report.base ?? report.currency
+                            let cash = appMoney(cashPerShare, currency: report.currency)
+                            Text(isEnglish
+                                 ? "Normalized owner earnings \(earnings) hundred million \(base), with cash flow per share of \(cash)."
+                                 : "常态股东盈余 \(earnings) 亿 \(base)，每股现金流基数 \(cash)。")
                         }
                         if let growth = report.growth {
-                            Text("前五年增长假设 \(appNumber(growth, digits: 1))%，再逐步过渡到永续增长。")
+                            let value = appNumber(growth, digits: 1)
+                            Text(isEnglish
+                                 ? "First five-year growth assumption is \(value)%, then it transitions toward terminal growth."
+                                 : "前五年增长假设 \(value)%，再逐步过渡到永续增长。")
                         }
                         if let pvSum = derivation.pvSum, let terminal = derivation.discountCheck?.value ?? derivation.terminalAtTen {
-                            Text("前十年现金流现值 \(appNumber(pvSum, digits: 2))，终值部分 \(appNumber(terminal, digits: 2))，合计得到基准内在价值。")
+                            let presentValue = appNumber(pvSum, digits: 2)
+                            let terminalValue = appNumber(terminal, digits: 2)
+                            Text(isEnglish
+                                 ? "Present value of the first ten years of cash flow is \(presentValue), with terminal value of \(terminalValue), producing the base intrinsic value."
+                                 : "前十年现金流现值 \(presentValue)，终值部分 \(terminalValue)，合计得到基准内在价值。")
                         }
                         if let rawBuy = derivation.rawBuy {
-                            Text("未取整的折价结果 \(appMoney(rawBuy, currency: report.currency))，页面参考价按分向下取整。")
+                            let value = appMoney(rawBuy, currency: report.currency)
+                            Text(isEnglish
+                                 ? "The unrounded discounted result is \(value). The reference price is rounded down to the nearest cent."
+                                 : "未取整的折价结果 \(value)，页面参考价按分向下取整。")
                         }
                     }
                     .font(.subheadline)
@@ -342,11 +403,13 @@ struct ValuationDerivationView: View {
                         Text("情景估值").font(.headline)
                         ForEach(scenarios) { scenario in
                             HStack {
-                                Text(scenario.label ?? "情景")
+                            Text(isEnglish ? localizedScenarioLabel(scenario.label) : (scenario.label ?? "情景"))
                                 Spacer()
                                 Text(appMoney(scenario.value, currency: report.currency)).monospacedDigit()
                                 if let growth = scenario.growth {
-                                    Text("增长 \(appNumber(growth, digits: 1))%")
+                                    Text(isEnglish
+                                         ? "Growth \(appNumber(growth, digits: 1))%"
+                                         : "增长 \(appNumber(growth, digits: 1))%")
                                         .font(.caption).foregroundStyle(.secondary)
                                 }
                             }
@@ -359,14 +422,14 @@ struct ValuationDerivationView: View {
 
                 VStack(alignment: .leading, spacing: 10) {
                     Text("调整估值假设").font(.headline)
-                    Toggle("手动指定前五年增长率", isOn: $manualGrowth)
+                    Toggle(isEnglish ? "Set first five-year growth manually" : "手动指定前五年增长率", isOn: $manualGrowth)
                     if manualGrowth {
-                        Stepper("增长率 \(appNumber(growth, digits: 1))%", value: $growth, in: -8...15, step: 0.5)
+                        Stepper(isEnglish ? "Growth rate \(appNumber(growth, digits: 1))%" : "增长率 \(appNumber(growth, digits: 1))%", value: $growth, in: -8...15, step: 0.5)
                     }
-                    Stepper("折现率 \(appNumber(discount, digits: 1))%", value: $discount, in: 5...20, step: 0.5)
-                    Stepper("永续增长 \(appNumber(terminal, digits: 1))%", value: $terminal, in: 0...5, step: 0.5)
-                    Stepper("安全边际 \(appNumber(safety, digits: 1))%", value: $safety, in: 0...60, step: 1)
-                    Stepper("维持性资本开支比例 \(appNumber(maintenance, digits: 0))%", value: $maintenance, in: 50...100, step: 5)
+                    Stepper(isEnglish ? "Discount rate \(appNumber(discount, digits: 1))%" : "折现率 \(appNumber(discount, digits: 1))%", value: $discount, in: 5...20, step: 0.5)
+                    Stepper(isEnglish ? "Terminal growth \(appNumber(terminal, digits: 1))%" : "永续增长 \(appNumber(terminal, digits: 1))%", value: $terminal, in: 0...5, step: 0.5)
+                    Stepper(isEnglish ? "Margin of safety \(appNumber(safety, digits: 1))%" : "安全边际 \(appNumber(safety, digits: 1))%", value: $safety, in: 0...60, step: 1)
+                    Stepper(isEnglish ? "Maintenance capex ratio \(appNumber(maintenance, digits: 0))%" : "维持性资本开支比例 \(appNumber(maintenance, digits: 0))%", value: $maintenance, in: 50...100, step: 5)
                     Button("按新假设重新计算") {
                         let options = AnalysisOptions(
                             growth: manualGrowth ? growth : nil,
@@ -426,11 +489,11 @@ struct FinancialsView: View {
                     let title = fields[index].0
                     let keyPath = fields[index].1
                     VStack(alignment: .leading, spacing: 6) {
-                        Text(title).font(.subheadline.weight(.medium))
+                        Text(LocalizedStringKey(title)).font(.subheadline.weight(.medium))
                         ForEach(periods) { period in
                             let value = period[keyPath: keyPath].map { $0 / 100 }
                             HStack {
-                                Text(period.end ?? period.period ?? "未知期间")
+                                Text(LocalizedStringKey(period.end ?? period.period ?? "未知期间"))
                                     .font(.caption).foregroundStyle(.secondary)
                                 Spacer()
                                 Text(appNumber(value, digits: 2))
@@ -628,5 +691,14 @@ private func appMoney(_ value: Double?, currency: String) -> String {
     guard let value else { return "—" }
     let symbol = currency == "USD" ? "$" : currency + " "
     return symbol + appNumber(value)
+}
+
+private func localizedScenarioLabel(_ label: String?) -> String {
+    switch label {
+    case "保守": return "Conservative"
+    case "基准": return "Base"
+    case "乐观": return "Optimistic"
+    default: return label ?? "Scenario"
+    }
 }
 

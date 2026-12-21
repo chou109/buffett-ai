@@ -49,6 +49,8 @@ struct HistoryView: View {
                     .listStyle(.insetGrouped)
                 }
             }
+            .background(Color.buffettPaper.ignoresSafeArea())
+            .scrollContentBackground(.hidden)
             .navigationTitle("研究记录")
             .refreshable { await store.loadDecisions() }
             .task { await store.loadDecisions() }
