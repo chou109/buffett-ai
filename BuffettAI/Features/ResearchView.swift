@@ -182,7 +182,7 @@ struct ReportSummary: View {
     @Environment(\.locale) private var locale
 
     private var isEnglish: Bool {
-        locale.identifier.lowercased().hasPrefix("en")
+        AppLocalization.isEnglish(locale: locale)
     }
 
     private var companyName: String {
@@ -211,7 +211,7 @@ struct ReportSummary: View {
             }
             if let decision = report.decision {
                 VStack(alignment: .leading, spacing: 8) {
-                    Text(decision.title).font(.headline)
+                    Text(AppLocalization.decisionTitle(decision.title, locale: locale) ?? decision.title).font(.headline)
                     Text(decision.reason).font(.subheadline)
                     Text(decision.trigger).font(.caption).foregroundStyle(.secondary)
                 }
@@ -285,7 +285,7 @@ struct OnlineEvidenceView: View {
     @Environment(\.locale) private var locale
 
     private var isEnglish: Bool {
-        locale.identifier.lowercased().hasPrefix("en")
+        AppLocalization.isEnglish(locale: locale)
     }
 
     var body: some View {
@@ -294,9 +294,10 @@ struct OnlineEvidenceView: View {
                 .font(.headline)
                 .foregroundStyle(Color.buffettGreen)
             if let overview = research.overview {
+                let end = AppLocalization.date(overview.end, locale: locale) ?? overview.end ?? ""
                 Text(isEnglish
-                     ? "Latest financial summary · \(overview.end ?? "")"
-                     : "最新财务摘要 · \(overview.end ?? "")")
+                     ? "Latest financial summary · \(end)"
+                     : "最新财务摘要 · \(end)")
                     .font(.subheadline.weight(.medium))
                 ForEach(overview.rows ?? []) { row in
                     HStack {
@@ -320,7 +321,8 @@ struct OnlineEvidenceView: View {
                     .foregroundStyle(.secondary)
             }
             if let checked = research.checked {
-                Text(isEnglish ? "Checked at \(checked)" : "核对时间 \(checked)")
+                let formatted = AppLocalization.date(checked, locale: locale) ?? checked
+                Text(isEnglish ? "Checked at \(formatted)" : "核对时间 \(formatted)")
                     .font(.caption2)
                     .foregroundStyle(.tertiary)
             }
@@ -481,6 +483,11 @@ struct ValuationDerivationView: View {
 
 struct FinancialsView: View {
     let report: ResearchReport
+    @Environment(\.locale) private var locale
+
+    private var unknownPeriod: String {
+        AppLocalization.isEnglish(locale: locale) ? "Unknown period" : "未知期间"
+    }
 
     private let fields: [(String, KeyPath<FiscalSnapshot, Double?>)] = [
         ("营业收入", \.revenue), ("净利润", \.profit), ("经营现金流", \.ocf),
@@ -513,7 +520,7 @@ struct FinancialsView: View {
                         ForEach(periods) { period in
                             let value = period[keyPath: keyPath].map { $0 / 100 }
                             HStack {
-                                Text(LocalizedStringKey(period.end ?? period.period ?? "未知期间"))
+                                Text(AppLocalization.date(period.end, locale: locale) ?? period.period ?? unknownPeriod)
                                     .font(.caption).foregroundStyle(.secondary)
                                 Spacer()
                                 Text(appNumber(value, digits: 2))
@@ -531,6 +538,11 @@ struct FinancialsView: View {
 
 struct EvidenceView: View {
     let report: ResearchReport
+    @Environment(\.locale) private var locale
+
+    private var isEnglish: Bool {
+        AppLocalization.isEnglish(locale: locale)
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
@@ -542,9 +554,10 @@ struct EvidenceView: View {
                         if let urlString = source.url, let url = URL(string: urlString) {
                             Link(destination: url) {
                                 VStack(alignment: .leading, spacing: 3) {
-                                    Text("\(source.form ?? "财报") · \(source.end ?? "")")
+                                    let end = AppLocalization.date(source.end, locale: locale) ?? source.end ?? ""
+                                    Text("\(source.form ?? (isEnglish ? "Filing" : "财报")) · \(end)")
                                         .foregroundStyle(Color.buffettGreen)
-                                    Text(source.filed ?? "披露日期未知")
+                                    Text(AppLocalization.date(source.filed, locale: locale) ?? (isEnglish ? "Filing date unknown" : "披露日期未知"))
                                         .font(.caption).foregroundStyle(.secondary)
                                 }
                             }
@@ -560,7 +573,9 @@ struct EvidenceView: View {
                     ForEach(methods) { source in
                         VStack(alignment: .leading, spacing: 4) {
                             if let urlString = source.url, let url = URL(string: urlString) {
-                                Link("\(source.year.map(String.init) ?? "") 年 · \(source.title ?? "股东信")", destination: url)
+                                let title = AppLocalization.methodTitle(source.title, locale: locale)
+                                    ?? (isEnglish ? "Shareholder letter" : "股东信")
+                                Link("\(source.year.map(String.init) ?? "") \(isEnglish ? "·" : "年 ·") \(title)", destination: url)
                                     .foregroundStyle(Color.buffettGreen)
                             }
                             if let text = source.text, !text.isEmpty {
@@ -657,6 +672,7 @@ struct ResearchChatView: View {
 struct PriceTrendChart: View {
     let points: [PricePoint]
     let currency: String
+    @Environment(\.locale) private var locale
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
@@ -691,9 +707,11 @@ struct PriceTrendChart: View {
             .frame(height: 120)
             if let first = points.first, let last = points.last {
                 HStack {
-                    Text(first.date).font(.caption2).foregroundStyle(.tertiary)
+                    Text(AppLocalization.date(first.date, locale: locale) ?? first.date)
+                        .font(.caption2).foregroundStyle(.tertiary)
                     Spacer()
-                    Text(last.date).font(.caption2).foregroundStyle(.tertiary)
+                    Text(AppLocalization.date(last.date, locale: locale) ?? last.date)
+                        .font(.caption2).foregroundStyle(.tertiary)
                 }
             }
         }

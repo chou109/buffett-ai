@@ -7,7 +7,7 @@ struct HomeView: View {
     @State private var showingSubscription = false
 
     private var isEnglish: Bool {
-        locale.identifier.lowercased().hasPrefix("en")
+        AppLocalization.isEnglish(locale: locale)
     }
 
     private var filteredItems: [CompanySummary] {
@@ -102,7 +102,9 @@ struct HomeView: View {
             HStack {
                 Text("常用公司").font(.headline)
                 Spacer()
-                if let date = store.home?.date { Text(date).font(.caption).foregroundStyle(.secondary) }
+                if let date = AppLocalization.date(store.home?.date, locale: locale) {
+                    Text(date).font(.caption).foregroundStyle(.secondary)
+                }
             }
             if !store.searchResults.isEmpty {
                 ForEach(store.searchResults) { match in
@@ -128,6 +130,7 @@ struct CompanyRow: View {
     let symbol: String
     let name: String
     let verdict: String?
+    @Environment(\.locale) private var locale
 
     var body: some View {
         HStack(spacing: 12) {
@@ -140,7 +143,9 @@ struct CompanyRow: View {
                 Text(symbol).font(.caption).foregroundStyle(.secondary)
             }
             Spacer()
-            if let verdict { Text(verdict).font(.caption).foregroundStyle(.secondary).lineLimit(1) }
+            if let verdict = AppLocalization.verdict(verdict, locale: locale) {
+                Text(verdict).font(.caption).foregroundStyle(.secondary).lineLimit(1)
+            }
             Image(systemName: "chevron.right").font(.caption).foregroundStyle(.tertiary)
         }
         .padding(12)

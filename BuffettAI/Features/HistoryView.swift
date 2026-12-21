@@ -5,7 +5,7 @@ struct HistoryView: View {
     @Environment(\.locale) private var locale
 
     private var isEnglish: Bool {
-        locale.identifier.lowercased().hasPrefix("en")
+        AppLocalization.isEnglish(locale: locale)
     }
 
     var body: some View {
@@ -29,7 +29,7 @@ struct HistoryView: View {
                                     Text(decision.snapshot?.displayName(isEnglish: isEnglish) ?? decision.ticker)
                                         .font(.headline)
                                     Spacer()
-                                    Text(decision.asof)
+                                    Text(AppLocalization.date(decision.asof, locale: locale) ?? decision.asof)
                                         .font(.caption)
                                         .foregroundStyle(.secondary)
                                 }
@@ -74,12 +74,15 @@ struct HistoryView: View {
 struct SavedReportView: View {
     let decision: SavedDecision
     @EnvironmentObject private var store: BuffettStore
+    @Environment(\.locale) private var locale
 
     var body: some View {
         ScrollView {
             if let report = store.savedReport {
                 VStack(alignment: .leading, spacing: 16) {
-                    Text("历史报告 · 截止 \(decision.asof)")
+                    Text(AppLocalization.isEnglish(locale: locale)
+                         ? "Historical report · As of \(AppLocalization.date(decision.asof, locale: locale) ?? decision.asof)"
+                         : "历史报告 · 截止 \(AppLocalization.date(decision.asof, locale: locale) ?? decision.asof)")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                     ReportSummary(report: report, isWatched: store.watchSymbols.contains(report.symbol))

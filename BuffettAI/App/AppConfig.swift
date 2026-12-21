@@ -23,3 +23,98 @@ enum AppLanguage: String, CaseIterable, Identifiable {
     var locale: Locale { Locale(identifier: rawValue) }
 }
 
+enum AppLocalization {
+    static func isEnglish(locale: Locale) -> Bool {
+        locale.identifier.lowercased().hasPrefix("en")
+    }
+
+    /// Formats API date values while leaving fiscal periods and unknown text unchanged.
+    /// Date-only values use a short, readable calendar style. ISO date-time values also
+    /// include the local time so backend timestamps do not appear as raw ISO strings.
+    static func date(_ value: String?, locale: Locale) -> String? {
+        guard let value else { return nil }
+        let raw = value.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !raw.isEmpty else { return raw }
+
+        let hasTime = raw.contains("T") || raw.range(of: #"\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}"#, options: .regularExpression) != nil
+        let parsed = parseDate(raw, hasTime: hasTime)
+        guard let parsed else { return raw }
+
+        let formatter = DateFormatter()
+        formatter.locale = isEnglish(locale: locale) ? Locale(identifier: "en_US") : Locale(identifier: "zh_CN")
+        formatter.calendar = Calendar(identifier: .gregorian)
+        formatter.dateFormat = hasTime
+            ? (isEnglish(locale: locale) ? "MMM d, yyyy, h:mm a" : "yyyy年M月d日 HH:mm")
+            : (isEnglish(locale: locale) ? "MMM d, yyyy" : "yyyy年M月d日")
+        return formatter.string(from: parsed)
+    }
+
+    static func verdict(_ value: String?, locale: Locale) -> String? {
+        guard let value else { return nil }
+        let trimmed = value.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard isEnglish(locale: locale) else { return trimmed }
+
+        switch trimmed.lowercased() {
+        case "等待价格", "waiting for price": return "Waiting for price"
+        case "暂不估值", "valuation unavailable": return "Valuation unavailable"
+        case "继续观察", "continue watching": return "Continue watching"
+        case "重点核查", "review carefully": return "Review carefully"
+        default: return trimmed
+        }
+    }
+
+    static func decisionTitle(_ value: String?, locale: Locale) -> String? {
+        guard let value else { return nil }
+        let trimmed = value.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard isEnglish(locale: locale) else { return trimmed }
+
+        if trimmed.hasPrefix("暂不买入") {
+            if trimmed.contains("价格高于乐观估值") {
+                return "Do not buy yet · Price above optimistic value"
+            }
+            return "Do not buy yet"
+        }
+        return verdict(trimmed, locale: locale)
+    }
+
+    static func methodTitle(_ value: String?, locale: Locale) -> String? {
+        guard let value else { return nil }
+        let trimmed = value.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard isEnglish(locale: locale) else { return trimmed }
+
+        switch trimmed {
+        case "股东盈余": return "Owner earnings"
+        case "现金流折现": return "Discounted cash flow"
+        case "安全边际": return "Margin of safety"
+        case "苹果": return "Apple"
+        case "苹果的留存利润": return "Apple retained earnings"
+        default: return trimmed
+        }
+    }
+
+    private static func parseDate(_ value: String, hasTime: Bool) -> Date? {
+        if !hasTime {
+            let formatter = DateFormatter()
+            formatter.locale = Locale(identifier: "en_US_POSIX")
+            formatter.calendar = Calendar(identifier: .gregorian)
+            formatter.dateFormat = "yyyy-MM-dd"
+            return formatter.date(from: String(value.prefix(10)))
+        }
+
+        let iso = ISO8601DateFormatter()
+        iso.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+        if let date = iso.date(from: value) { return date }
+        iso.formatOptions = [.withInternetDateTime]
+        if let date = iso.date(from: value) { return date }
+
+        let fallback = DateFormatter()
+        fallback.locale = Locale(identifier: "en_US_POSIX")
+        for format in ["yyyy-MM-dd'T'HH:mm:ss", "yyyy-MM-dd HH:mm:ss", "yyyy-MM-dd HH:mm"] {
+            fallback.dateFormat = format
+            let length = format.count
+            if let date = fallback.date(from: String(value.prefix(length))) { return date }
+        }
+        return nil
+    }
+}
+
