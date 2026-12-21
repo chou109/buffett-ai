@@ -25,6 +25,7 @@ struct WatchlistView: View {
 
 struct SettingsView: View {
     @EnvironmentObject private var subscriptions: SubscriptionManager
+    @Environment(\.locale) private var locale
     @State private var showingSubscription = false
     @AppStorage("appLanguage") private var appLanguage = AppLanguage.chinese.rawValue
 
@@ -63,7 +64,9 @@ struct SettingsView: View {
             .sheet(isPresented: $showingSubscription) { SubscriptionView() }
             .alert("提示", isPresented: Binding(get: { subscriptions.message != nil }, set: { if !$0 { subscriptions.message = nil } })) {
                 Button("知道了", role: .cancel) { subscriptions.message = nil }
-            } message: { Text(subscriptions.message ?? "") }
+            } message: {
+                Text(AppLocalization.message(subscriptions.message, locale: locale) ?? "")
+            }
         }
     }
 }

@@ -65,7 +65,8 @@ struct HistoryView: View {
             )) {
                 Button("知道了", role: .cancel) { store.clearError() }
             } message: {
-                Text(store.errorMessage ?? "请稍后重试。")
+                Text(AppLocalization.message(store.errorMessage, locale: locale)
+                     ?? (isEnglish ? "Please try again." : "请稍后重试。"))
             }
         }
     }

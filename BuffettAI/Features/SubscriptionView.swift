@@ -6,7 +6,7 @@ struct SubscriptionView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.locale) private var locale
 
-    private var isEnglish: Bool { locale.identifier.lowercased().hasPrefix("en") }
+    private var isEnglish: Bool { AppLocalization.isEnglish(locale: locale) }
 
     private func productName(_ product: Product) -> String {
         guard isEnglish else { return product.id == AppConfig.monthlyProductID ? "研究订阅月度" : "研究订阅年度" }

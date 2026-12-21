@@ -43,7 +43,8 @@ struct ResearchView: View {
                             }
                             .buttonStyle(.bordered)
                             if let uploadMessage {
-                                Text(uploadMessage).font(.caption).foregroundStyle(Color.buffettGreen)
+                                Text(AppLocalization.message(uploadMessage, locale: locale) ?? uploadMessage)
+                                    .font(.caption).foregroundStyle(Color.buffettGreen)
                             }
                         }
                         VStack(alignment: .leading, spacing: 10) {
@@ -68,7 +69,8 @@ struct ResearchView: View {
                             .tint(Color.buffettGreen)
                             .disabled(isSaving)
                             if let saveMessage {
-                                Text(saveMessage).font(.caption).foregroundStyle(Color.buffettGreen)
+                                Text(AppLocalization.message(saveMessage, locale: locale) ?? saveMessage)
+                                    .font(.caption).foregroundStyle(Color.buffettGreen)
                             }
                         }
                         .padding(16)
@@ -90,7 +92,8 @@ struct ResearchView: View {
                 } else if store.isLoading {
                     VStack(spacing: 14) {
                         ProgressView()
-                        Text(store.phase ?? "正在准备研究资料…")
+                        Text(AppLocalization.message(store.phase, locale: locale)
+                             ?? (AppLocalization.isEnglish(locale: locale) ? "Preparing research data…" : "正在准备研究资料…"))
                             .foregroundStyle(.secondary)
                     }
                     .frame(maxWidth: .infinity, minHeight: 240)
@@ -114,7 +117,8 @@ struct ResearchView: View {
         )) {
             Button("知道了", role: .cancel) { store.clearError() }
         } message: {
-            Text(store.errorMessage ?? "请稍后重试。")
+            Text(AppLocalization.message(store.errorMessage, locale: locale)
+                 ?? (AppLocalization.isEnglish(locale: locale) ? "Please try again." : "请稍后重试。"))
         }
         .fileImporter(
             isPresented: $showingImporter,

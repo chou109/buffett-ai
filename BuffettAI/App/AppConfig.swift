@@ -92,6 +92,32 @@ enum AppLocalization {
         }
     }
 
+    static func message(_ value: String?, locale: Locale) -> String? {
+        guard let value else { return nil }
+        let trimmed = value.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard isEnglish(locale: locale) else { return trimmed }
+
+        switch trimmed {
+        case "正在联网核对公司资料": return "Checking company information online"
+        case "正在计算估值和研究结论": return "Calculating valuation and research conclusion"
+        case "判断已保存": return "Decision saved"
+        case "订阅商品暂时不可用，请稍后重试。": return "Subscription products are temporarily unavailable. Please try again later."
+        case "购买正在等待确认。": return "Purchase is waiting for confirmation."
+        case "购买结果无法识别。": return "The purchase result could not be identified."
+        case "购买未完成，请稍后重试。": return "Purchase was not completed. Please try again later."
+        case "恢复购买失败，请确认已登录同一 Apple 账户。": return "Restore failed. Make sure you are signed in with the same Apple Account."
+        case "服务地址配置无效。": return "The service address is invalid."
+        case "服务器返回的数据无法读取。": return "The server returned unreadable data."
+        case "暂时没有取得完整研究资料，请稍后重试。": return "Complete research data is not available yet. Please try again later."
+        case "文件超过 20 MB，无法导入。": return "Files over 20 MB cannot be imported."
+        default:
+            if trimmed.hasPrefix("已导入 ") {
+                return "Imported " + trimmed.dropFirst(4)
+            }
+            return trimmed
+        }
+    }
+
     private static func parseDate(_ value: String, hasTime: Bool) -> Date? {
         if !hasTime {
             let formatter = DateFormatter()

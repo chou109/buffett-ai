@@ -53,7 +53,9 @@ struct HomeView: View {
             }
             .alert("提示", isPresented: Binding(get: { store.errorMessage != nil }, set: { if !$0 { store.clearError() } })) {
                 Button("知道了", role: .cancel) { store.clearError() }
-            } message: { Text(store.errorMessage ?? "") }
+            } message: {
+                Text(AppLocalization.message(store.errorMessage, locale: locale) ?? "")
+            }
         }
     }
 
