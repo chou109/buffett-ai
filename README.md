@@ -61,6 +61,7 @@ App 的定位是研究工具。它用于整理公开资料、展示估值推导�
 ```
 
 网站不迁移、不覆盖，也不把 DeepSeek Key 放入 App。App 只持有公开 API 地址和公开的 StoreKit 商品标识符。
+App 服务端网关、部署方式和上架后的连接路径见 [`docs/APP_SERVER_CONNECTION.md`](docs/APP_SERVER_CONNECTION.md)。
 
 
 ## 仓库组成
@@ -69,6 +70,7 @@ App 的定位是研究工具。它用于整理公开资料、展示估值推导�
 | --- | --- | --- |
 | `Website/` | 现有 Buffett AI 网站和后端 | 继续部署到 `macmini.blog`，保持现状 |
 | `BuffettAI/` | 独立 SwiftUI iOS App | 通过 HTTPS API 连接网站后端，单独提交 App Store |
+| `AppBackend/` | iOS App 专用 HTTPS API 网关 | 可部署到 `api.macmini.blog`，转发到现有研究服务 |
 | `docs/` | 上架清单和工程说明 | 不参与运行时 |
 
 网站和 App 共享研究接口，代码、构建、签名和发布流程彼此分开。修改 App 不会覆盖网站，网站部署也不会覆盖 App 工程。
