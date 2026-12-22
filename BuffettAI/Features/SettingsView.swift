@@ -52,7 +52,9 @@ struct SettingsView: View {
                     }
                 }
                 Section("关于") {
-                    Link("隐私政策", destination: URL(string: "https://macmini.blog")!)
+                    Link("隐私政策", destination: AppConfig.privacyPolicyURL)
+                    Link("服务条款", destination: AppConfig.termsURL)
+                    Link("支持与反馈", destination: AppConfig.supportURL)
                     Link("研究网站", destination: URL(string: "https://macmini.blog")!)
                     Text("Buffett AI · 研究工具版本")
                         .font(.caption)

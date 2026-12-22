@@ -1,6 +1,10 @@
 import Foundation
 
 enum AppConfig {
+    static let privacyPolicyURL = URL(string: "https://macmini.blog/privacy")!
+    static let termsURL = URL(string: "https://macmini.blog/terms")!
+    static let supportURL = URL(string: "https://macmini.blog/support")!
+
     static let subscriptionsEnabled: Bool = {
         if let value = Bundle.main.object(forInfoDictionaryKey: "BUFFETT_SUBSCRIPTIONS_ENABLED") as? Bool {
             return value
