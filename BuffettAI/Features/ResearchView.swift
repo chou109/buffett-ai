@@ -106,8 +106,8 @@ struct ResearchView: View {
         .background(Color.buffettPaper.ignoresSafeArea())
         .navigationTitle(symbol)
         .navigationBarTitleDisplayMode(.inline)
-        .task { await store.loadResearch(symbol, includeReport: subscriptions.hasActiveSubscription) }
-        .refreshable { await store.loadResearch(symbol, includeReport: subscriptions.hasActiveSubscription) }
+        .task { await store.loadResearch(symbol, includeReport: !AppConfig.subscriptionsEnabled || subscriptions.hasActiveSubscription) }
+        .refreshable { await store.loadResearch(symbol, includeReport: !AppConfig.subscriptionsEnabled || subscriptions.hasActiveSubscription) }
         .onChange(of: subscriptions.hasActiveSubscription) { _, active in
             if active { Task { await store.loadResearch(symbol, includeReport: true) } }
         }
@@ -135,7 +135,7 @@ struct ResearchView: View {
             }
         }
         .safeAreaInset(edge: .bottom) {
-            if !subscriptions.hasActiveSubscription {
+            if AppConfig.subscriptionsEnabled && !subscriptions.hasActiveSubscription {
                 Button { showingSubscription = true } label: {
                     Label("订阅后解锁深度研究", systemImage: "crown.fill")
                         .frame(maxWidth: .infinity)

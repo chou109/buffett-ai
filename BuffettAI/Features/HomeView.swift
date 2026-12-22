@@ -38,11 +38,13 @@ struct HomeView: View {
             .scrollIndicators(.hidden)
             .navigationTitle(isEnglish ? "Research" : "研究首页")
             .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button { showingSubscription = true } label: {
-                        Image(systemName: "crown")
+                if AppConfig.subscriptionsEnabled {
+                    ToolbarItem(placement: .topBarTrailing) {
+                        Button { showingSubscription = true } label: {
+                            Image(systemName: "crown")
+                        }
+                        .accessibilityLabel("查看订阅")
                     }
-                    .accessibilityLabel("查看订阅")
                 }
             }
             .sheet(isPresented: $showingSubscription) { SubscriptionView() }

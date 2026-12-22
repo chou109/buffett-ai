@@ -39,15 +39,17 @@ struct SettingsView: View {
                     }
                     .pickerStyle(.segmented)
                 }
-                Section("订阅") {
-                    HStack {
-                        Label("研究订阅", systemImage: "crown")
-                        Spacer()
-                        Text(subscriptions.hasActiveSubscription ? "已激活" : "未订阅")
-                            .foregroundStyle(subscriptions.hasActiveSubscription ? Color.buffettGreen : .secondary)
+                if AppConfig.subscriptionsEnabled {
+                    Section("订阅") {
+                        HStack {
+                            Label("研究订阅", systemImage: "crown")
+                            Spacer()
+                            Text(subscriptions.hasActiveSubscription ? "已激活" : "未订阅")
+                                .foregroundStyle(subscriptions.hasActiveSubscription ? Color.buffettGreen : .secondary)
+                        }
+                        Button("查看订阅方案") { showingSubscription = true }
+                        Button("恢复购买") { Task { await subscriptions.restorePurchases() } }
                     }
-                    Button("查看订阅方案") { showingSubscription = true }
-                    Button("恢复购买") { Task { await subscriptions.restorePurchases() } }
                 }
                 Section("关于") {
                     Link("隐私政策", destination: URL(string: "https://macmini.blog")!)

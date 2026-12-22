@@ -1,6 +1,16 @@
 import Foundation
 
 enum AppConfig {
+    static let subscriptionsEnabled: Bool = {
+        if let value = Bundle.main.object(forInfoDictionaryKey: "BUFFETT_SUBSCRIPTIONS_ENABLED") as? Bool {
+            return value
+        }
+        if let value = Bundle.main.object(forInfoDictionaryKey: "BUFFETT_SUBSCRIPTIONS_ENABLED") as? String {
+            return ["YES", "TRUE", "1"].contains(value.uppercased())
+        }
+        return false
+    }()
+
     static let apiBaseURL: URL = {
         if let value = Bundle.main.object(forInfoDictionaryKey: "BUFFETT_API_BASE_URL") as? String,
            let url = URL(string: value), url.scheme == "https" {

@@ -11,7 +11,9 @@ struct BuffettAIApp: App {
                 .environmentObject(store)
                 .environmentObject(subscriptions)
                 .task {
-                    await subscriptions.loadProducts()
+                    if AppConfig.subscriptionsEnabled {
+                        await subscriptions.loadProducts()
+                    }
                     await store.loadHomeIfNeeded()
                 }
         }

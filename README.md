@@ -28,7 +28,7 @@ App 的定位是研究工具。它用于整理公开资料、展示估值推导�
 | 历史报告 | 查看已保存判断和当时的研究报告 | 已完成基础能力 |
 | 财报附件 | 从 App 导入 PDF、TXT 或 CSV，并关联到后续追问 | 已完成基础能力 |
 | 行情图表 | 展示报告返回的收盘价趋势 | 已完成基础能力 |
-| 订阅基础 | StoreKit 2 产品加载、购买、恢复购买、交易监听 | 已完成基础能力 |
+| 订阅基础 | Debug 可加载本地 StoreKit，Release 默认关闭订阅入口 | 等待正式内购上线 |
 | 服务器权益 | 预留交易校验和订阅权益接口 | 待接入生产校验 |
 
 ## 产品边界
@@ -129,6 +129,10 @@ com.chou109.buffettai.yearly
 7. 在 TestFlight 真机测试不同地区、退款和订阅到期场景。
 
 订阅服务器需要实现的接口、交易校验和通知处理见 [`docs/IAP_BACKEND_CONTRACT.md`](docs/IAP_BACKEND_CONTRACT.md)。当前 App 的 StoreKit 代码和本地配置用于开发测试，不能替代生产服务器校验。
+
+### 免费首发模式
+
+当前 Release 配置将 `BUFFETT_SUBSCRIPTIONS_ENABLED` 设为 `NO`。正式内购尚未配置时，App 不显示订阅入口，研究页也不会因为本地没有购买记录而隐藏完整报告。Debug 配置仍保留本地 StoreKit 测试，便于后续接入 App Store Connect 商品。
 
 ## 发布流程
 

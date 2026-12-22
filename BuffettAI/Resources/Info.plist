@@ -26,6 +26,8 @@
 	</array>
 	<key>BUFFETT_API_BASE_URL</key>
 	<string>https://macmini.blog</string>
+	<key>BUFFETT_SUBSCRIPTIONS_ENABLED</key>
+	<string>$(BUFFETT_SUBSCRIPTIONS_ENABLED)</string>
 </dict>
 </plist>
 
