@@ -6,14 +6,20 @@ research service environment and never enter the app binary.
 from __future__ import annotations
 
 import os
+from pathlib import Path
 from urllib.parse import urljoin
 
 import httpx
+from dotenv import load_dotenv
 from fastapi import FastAPI, Request
 from fastapi.middleware.trustedhost import TrustedHostMiddleware
 from fastapi.responses import Response
 from starlette.middleware.base import BaseHTTPMiddleware
 
+
+# Load only the colocated server-side file. It is ignored by Git and never
+# bundled into the app or the website frontend.
+load_dotenv(Path(__file__).with_name(".env"), override=False)
 
 UPSTREAM_BASE_URL = os.getenv("BUFFETT_APP_UPSTREAM_URL", "https://macmini.blog").rstrip("/")
 PUBLIC_HOST = os.getenv("BUFFETT_APP_PUBLIC_HOST", "").strip().lower()
