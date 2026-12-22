@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-export const SUPPORT_EMAIL = "support@macmini.blog";
+export const SUPPORT_EMAIL = "felix@stamfordinvest.site";
 
 export function LegalPage({
   title,

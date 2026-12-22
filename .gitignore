@@ -30,6 +30,9 @@ Thumbs.db
 # Website generated files
 Website/frontend/test-results/
 Website/frontend/tsconfig.tsbuildinfo
+Website/frontend/node_modules/
+Website/frontend/.next/
+Website/frontend/out/
 **/__pycache__/
 *.py[cod]
 

@@ -87,8 +87,11 @@ async def proxy(path: str, request: Request):
     except httpx.HTTPError:
         return Response("研究服务暂时无法连接，请稍后重试。", status_code=502, media_type="text/plain; charset=utf-8")
 
+    # httpx transparently decodes upstream gzip/br responses. Forwarding the
+    # stale content-encoding header would make clients try to decode them a
+    # second time and fail on otherwise valid JSON.
     response_headers = {}
-    for name in ("content-type", "content-encoding"):
+    for name in ("content-type",):
         value = upstream.headers.get(name)
         if value:
             response_headers[name] = value
